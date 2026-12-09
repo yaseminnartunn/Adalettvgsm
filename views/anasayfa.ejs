@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -7,5 +8,22 @@
 <body>
     <h1>AdaletTV GYS</h1>
     <p>Projemizin ana sayfasına hoş geldiniz!</p>
+
+    <% if (kullanici) { %>
+        <p>Hoş geldin, <%= kullanici.ad %>!</p>
+
+        <% if (kullanici.rol === 'admin') { %>
+            <a href="/admin">Yönetim Paneline Dön</a>
+        <% } %>
+
+        <form action="/cikis" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit">Çıkış Yap</button>
+        </form>
+
+    <% } else { %>
+        <a href="/giris">Giriş Yap</a>
+        <a href="/kayit">Kayıt Ol</a>
+    <% } %>
 </body>
 </html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Çevrimiçi Kullanıcılar | AdaletTV GYS</title>
+</head>
+<body>
+
+    <h1>AdaletTV GYS - Çevrimiçi Kullanıcılar</h1>
+
+    <h2>Şu anda çevrimiçi: <%= onlineKullanicilar.length %> kişi</h2>
+
+    <p>Son 5 dakika içinde aktif olan kullanıcılar listelenmektedir.</p>
+
+    <a href="/admin">Admin Paneline Dön</a>
+
+    <h2>Çevrimiçi Kullanıcı Listesi</h2>
+
+    <% if (onlineKullanicilar.length > 0) { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad</th>
+                    <th>Soyad</th>
+                    <th>Son Aktif Olma</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <% onlineKullanicilar.forEach(kullanici => { %>
+                    <tr>
+                        <td><%= kullanici.User.id %></td>
+                        <td><%= kullanici.User.ad %></td>
+                        <td><%= kullanici.User.soyad %></td>
+                        <td><%= new Date(kullanici.lastActiveAt).toLocaleString('tr-TR') %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+    <% } else { %>
+
+        <p>Şu anda çevrimiçi kullanıcı bulunmuyor.</p>
+
+    <% } %>
+
+</body>
+</html>

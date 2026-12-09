@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Paneli | AdaletTV GYS</title>
+</head>
+<body>
+    <h1>AdaletTV GYS - Yönetim Paneli</h1>
+
+    <h2>Hoş geldin, <%= kullanici.ad %>!</h2>
+
+    <nav>
+        <ul>
+            <li><a href="/">Ana Sayfa</a></li>
+            <li><a href="/cikis">Çıkış Yap</a></li>
+        </ul>
+    </nav>
+
+    <h3>Yönetim İşlemleri</h3>
+
+    <p>
+        <a href="/admin/kullanicilar">Kullanıcı Yönetimi</a>
+    </p>
+
+    <h3>Ziyaret İstatistikleri</h3>
+
+    <p>
+        <a href="/admin/ziyaretler">
+            Toplam Ziyaret: <%= toplamZiyaret %>
+        </a>
+    </p>
+
+    <p>
+        Bugünkü Toplam Ziyaret: <%= bugunZiyaret %>
+    </p>
+
+    <p>
+        Bugünkü Tekil Ziyaretçi: <%= gunlukTekilZiyaretci %>
+    </p>
+
+    <p><a href="/admin/online">Çevrimiçi Kullanıcılar</a></p>
+
+    <h3>Diğer Yönetim İşlemleri</h3>
+
+    <p>Duyuru Yönetimi</p>
+    <p>Soru Yönetimi</p>
+    <p>Resim Galerisi</p>
+
+</body>
+</html>

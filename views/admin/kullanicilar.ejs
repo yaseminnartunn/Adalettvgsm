@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kullanıcı Yönetimi</title>
+</head>
+<body>
+    <h1>Kullanıcı Yönetimi</h1>
+
+    <a href="/admin">Admin Paneline Dön</a>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ad</th>
+                <th>Soyad</th>
+                <th>Branş</th>
+                <th>E-posta</th>
+                <th>Rol</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <% kullanicilar.forEach(kullanici => { %>
+                <tr>
+                    <td><%= kullanici.id %></td>
+                    <td><%= kullanici.ad %></td>
+                    <td><%= kullanici.soyad %></td>
+                    <td><%= kullanici.brans %></td>
+                    <td><%= kullanici.email %></td>
+                    <td><%= kullanici.rol %></td>
+                </tr>
+            <% }); %>
+        </tbody>
+    </table>
+</body>
+</html>

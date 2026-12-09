@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ziyaret Detayları</title>
+</head>
+<body>
+    <h1>Ziyaret Detayları</h1>
+
+    <h2>Toplam Ziyaret: <%= toplamZiyaret %></h2>
+
+    <h2>Ziyaret Kayıtları</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Oturum ID</th>
+                <th>Ziyaret Tarihi</th>
+                <th>Kayıt Oluşturulma Zamanı</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% ziyaretler.forEach(ziyaret => { %>
+                <tr>
+                    <td><%= ziyaret.id %></td>
+                    <td><%= ziyaret.sessionId %></td>
+                    <td><%= ziyaret.visitDate %></td>
+                    <td><%= ziyaret.createdAt %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+
+    <a href="/admin">Admin Paneline Dön</a>
+</body>
+</html>

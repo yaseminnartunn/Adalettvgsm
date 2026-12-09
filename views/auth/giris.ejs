@@ -1,0 +1,22 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Giriş Yap | AdaletTV GYS</title>
+</head>
+<body>
+    <h1>Giriş Yap</h1>
+
+    <form action="/giris" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <input type="email" name="email" placeholder="E-posta Adresiniz" required>
+        <input type="password" name="sifre" placeholder="Şifreniz" required>
+
+        <button type="submit">Giriş Yap</button>
+    </form>
+
+    <p>Hesabın yok mu? <a href="/kayit">Kayıt Ol</a></p>
+</body>
+</html>

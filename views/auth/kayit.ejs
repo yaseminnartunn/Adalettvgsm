@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kayıt Ol | AdaletTV GYS</title>
+</head>
+<body>
+    <h1>Kayıt Ol</h1>
+
+    <form action="/kayit" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <input type="text" name="ad" placeholder="Adınız" required>
+        <input type="text" name="soyad" placeholder="Soyadınız" required>
+        <input type="text" name="brans" placeholder="Branşınız" required>
+        <input type="text" name="telefon" placeholder="Telefon Numaranız" required>
+        <input type="email" name="email" placeholder="E-posta Adresiniz" required>
+        <input type="password" name="sifre" placeholder="Şifreniz" required>
+
+        <button type="submit">Kayıt Ol</button>
+    </form>
+
+    <p>Zaten hesabın var mı? <a href="/giris">Giriş Yap</a></p>
+</body>
+</html>
