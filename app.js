@@ -1,5 +1,6 @@
 const express = require('express');
 const app = express();
+app.set('trust proxy', 1);
 const session = require('express-session')
 
 const userRoutes = require('./routes/user')
@@ -29,7 +30,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
-    secret: 'adalettvgys-gizli-anahtar',
+    secret: process.env.SESSION_SECRET || 'adalettvgys-gizli-anahtar',
     resave: false,
     saveUninitialized: false
 }));
@@ -90,7 +91,7 @@ app.use(async (req, res, next) => {
 
 app.use(onlineTracking);
 
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 User.hasMany(OnlineUser, { foreignKey: 'userId' });
 OnlineUser.belongsTo(User, { foreignKey: 'userId' });
