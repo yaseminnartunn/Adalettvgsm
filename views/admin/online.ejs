@@ -1,50 +1,53 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>Çevrimiçi Kullanıcılar | AdaletTV GYS</title>
+    <%- include('../partials/head', { sayfaBasligi: 'Çevrimiçi Kullanıcılar' }) %>
 </head>
 <body>
 
-    <h1>AdaletTV GYS - Çevrimiçi Kullanıcılar</h1>
+<%- include('../partials/navbar') %>
 
-    <h2>Şu anda çevrimiçi: <%= onlineKullanicilar.length %> kişi</h2>
+<main class="container-mac py-4">
+    <%- include('../partials/adminNav', { sayfaBasligi: 'Çevrimiçi Kullanıcılar', aktifAdminSayfa: 'online' }) %>
 
-    <p>Son 5 dakika içinde aktif olan kullanıcılar listelenmektedir.</p>
-
-    <a href="/admin">Admin Paneline Dön</a>
-
-    <h2>Çevrimiçi Kullanıcı Listesi</h2>
+    <div class="card-mac p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Şu anda çevrimiçi: <span class="text-danger"><%= onlineKullanicilar.length %> kişi</span></h2>
+            <p class="small text-subtle mb-0">Son 5 dakika içinde aktif olan kullanıcılar listelenmektedir.</p>
+        </div>
+    </div>
 
     <% if (onlineKullanicilar.length > 0) { %>
-
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Ad</th>
-                    <th>Soyad</th>
-                    <th>Son Aktif Olma</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <% onlineKullanicilar.forEach(kullanici => { %>
-                    <tr>
-                        <td><%= kullanici.User.id %></td>
-                        <td><%= kullanici.User.ad %></td>
-                        <td><%= kullanici.User.soyad %></td>
-                        <td><%= new Date(kullanici.lastActiveAt).toLocaleString('tr-TR') %></td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-
+        <div class="card-mac p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle table-mac mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sıra</th>
+                            <th>Ad</th>
+                            <th>Soyad</th>
+                            <th>Son Aktif Olma</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% onlineKullanicilar.forEach((item, index) => { %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+                                <td class="fw-semibold"><%= item.User ? item.User.ad : '-' %></td>
+                                <td><%= item.User ? item.User.soyad : '-' %></td>
+                                <td><%= new Date(item.lastActiveAt).toLocaleString('tr-TR') %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     <% } else { %>
-
-        <p>Şu anda çevrimiçi kullanıcı bulunmuyor.</p>
-
+        <div class="card-mac p-4 text-subtle">Şu anda çevrimiçi kullanıcı bulunmuyor.</div>
     <% } %>
+</main>
+
+<%- include('../partials/footer') %>
 
 </body>
 </html>

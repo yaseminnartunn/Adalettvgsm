@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: 'Duyurular' }) %>
+</head>
+<body>
+
+<%- include('../partials/navbar') %>
+
+<main class="container-mac py-4">
+    <%- include('../partials/adminNav', { sayfaBasligi: 'Duyuru Yönetimi', aktifAdminSayfa: 'duyuru' }) %>
+
+    <div class="d-flex justify-content-end mb-3">
+        <a href="/admin/duyuruEkle" class="btn btn-pill-sm btn-crimson">
+            <i class="bi bi-plus-lg"></i> Yeni Duyuru Ekle
+        </a>
+    </div>
+
+    <% if (duyurular.length > 0) { %>
+        <div class="card-mac p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle table-mac mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sıra</th>
+                            <th>Başlık</th>
+                            <th>İçerik</th>
+                            <th>Tarih</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% duyurular.forEach((duyuru, index) => { %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+                                <td class="fw-semibold"><%= duyuru.baslik %></td>
+                                <td class="small text-subtle" style="max-width: 340px;"><%= duyuru.icerik %></td>
+                                <td class="text-nowrap"><%= new Date(duyuru.tarih).toLocaleDateString('tr-TR') %></td>
+                                <td class="text-nowrap">
+                                    <a href="/admin/duyuruDuzenle/<%= duyuru.id %>" class="btn btn-warning btn-sm rounded-pill px-3">Düzenle</a>
+                                    <form action="/admin/duyuruSil/<%= duyuru.id %>" method="POST" class="d-inline" onsubmit="return confirm('Bu duyuruyu silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="card-mac p-4 text-subtle">Henüz duyuru eklenmemiş.</div>
+    <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+
+</body>
+</html>

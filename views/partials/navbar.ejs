@@ -1,0 +1,125 @@
+<%
+    const aktifKullanici = typeof kullanici !== 'undefined' ? kullanici : null;
+    const token = typeof csrfToken !== 'undefined' ? csrfToken : '';
+    const sonGaleri = (typeof sonGaleriResmi !== 'undefined' && sonGaleriResmi) ? sonGaleriResmi : '/images/bg-2.png';
+    const menuSekmeleri = [
+        { href: '/', text: 'Ana Sayfa', img: '/images/adalettv-onizleme.jpg' },
+        { href: '/#galeri', text: 'Galeri', img: sonGaleri },
+        { href: '/#kadrolar', text: 'Kadrolar', img: '/images/menu-kadrolar.jpg' },
+        { href: '/#duyurular', text: 'Duyurular', img: '/images/menu-duyurular.jpg' },
+        { href: '/#sss', text: 'S.S.S.', img: '/images/menu-sss.jpg' }
+    ];
+%>
+<header class="site-header">
+    <div class="container-mac d-flex align-items-center justify-content-between gap-3">
+        <a href="/" class="brand-wrap text-decoration-none">
+            <img src="/images/logo.webp" alt="AdaletTV GYS" class="brand-logo">
+        </a>
+
+        <nav class="d-none d-xl-flex flowing-menu-bar" aria-label="Ana Menü">
+            <% menuSekmeleri.forEach(sekme => { %>
+                <div class="flowing-menu-item" data-flowing-item>
+                    <a href="<%= sekme.href %>" class="flowing-menu-link">
+                        <%= sekme.text %>
+                    </a>
+                    <div class="flowing-marquee" aria-hidden="true">
+                        <div class="flowing-marquee-inner">
+                            <span class="flowing-marquee-part">
+                                <span><%= sekme.text %></span>
+                                <img src="<%= sekme.img %>" alt="" class="flowing-marquee-img">
+                            </span>
+                            <span class="flowing-marquee-part">
+                                <span><%= sekme.text %></span>
+                                <img src="<%= sekme.img %>" alt="" class="flowing-marquee-img">
+                            </span>
+                            <span class="flowing-marquee-part">
+                                <span><%= sekme.text %></span>
+                                <img src="<%= sekme.img %>" alt="" class="flowing-marquee-img">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </nav>
+
+        <div class="d-flex align-items-center gap-2">
+            <% if (aktifKullanici) { %>
+                <span class="d-none d-md-inline small fw-semibold text-subtle me-1">
+                    <i class="bi bi-person-circle text-primary me-1"></i><%= aktifKullanici.ad %>
+                </span>
+                <% if (aktifKullanici.rol === 'admin') { %>
+                    <a href="/admin" class="btn btn-pill-sm btn-phosphor d-none d-sm-inline-flex">
+                        <i class="bi bi-speedometer2"></i> Yönetim
+                    </a>
+                <% } %>
+                <form action="/cikis" method="POST" class="d-none d-sm-inline">
+                    <input type="hidden" name="_csrf" value="<%= token %>">
+                    <button type="submit" class="btn btn-pill-sm btn-outline-ink">Çıkış Yap</button>
+                </form>
+            <% } else { %>
+                <a href="/giris" class="btn btn-pill-sm btn-outline-ink d-none d-sm-inline-flex">Giriş Yap</a>
+                <a href="/kayit" class="btn btn-pill-sm btn-ink d-none d-sm-inline-flex">Kayıt Ol</a>
+            <% } %>
+
+            <button class="btn btn-circle-mac btn-outline-ink d-xl-none"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#mobilMenu"
+                    aria-controls="mobilMenu"
+                    aria-label="Menüyü Aç">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="mobilMenu" aria-labelledby="mobilMenuLabel">
+    <div class="offcanvas-header px-4 pt-4">
+        <a href="/" id="mobilMenuLabel" class="brand-wrap text-decoration-none">
+            <img src="/images/logo.webp" alt="AdaletTV GYS" class="brand-logo" style="height: 44px;">
+        </a>
+        <button type="button" class="btn btn-circle-mac btn-outline-ink ms-auto" data-bs-dismiss="offcanvas" aria-label="Kapat">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column px-4 pb-4">
+        <div class="flowing-menu-section mb-4">
+            <% menuSekmeleri.forEach(sekme => { %>
+                <div class="flowing-row" data-flowing-item>
+                    <a href="<%= sekme.href %>" class="flowing-row-link" data-bs-dismiss="offcanvas">
+                        <span><%= sekme.text %></span>
+                        <i class="bi bi-arrow-right fs-5"></i>
+                    </a>
+                    <div class="flowing-marquee" aria-hidden="true">
+                        <div class="flowing-marquee-inner">
+                            <span class="flowing-marquee-part">
+                                <span><%= sekme.text %></span>
+                                <img src="<%= sekme.img %>" alt="" class="flowing-marquee-img">
+                            </span>
+                            <span class="flowing-marquee-part">
+                                <span><%= sekme.text %></span>
+                                <img src="<%= sekme.img %>" alt="" class="flowing-marquee-img">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+
+        <div class="mt-auto d-grid gap-2">
+            <% if (aktifKullanici) { %>
+                <div class="small text-subtle mb-1">Oturum: <strong><%= aktifKullanici.ad %></strong></div>
+                <% if (aktifKullanici.rol === 'admin') { %>
+                    <a href="/admin" class="btn btn-pill btn-phosphor">Yönetim Paneli</a>
+                <% } %>
+                <form action="/cikis" method="POST" class="d-grid">
+                    <input type="hidden" name="_csrf" value="<%= token %>">
+                    <button type="submit" class="btn btn-pill btn-outline-ink">Çıkış Yap</button>
+                </form>
+            <% } else { %>
+                <a href="/giris" class="btn btn-pill btn-outline-ink">Giriş Yap</a>
+                <a href="/kayit" class="btn btn-pill btn-ink">Kayıt Ol</a>
+            <% } %>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: paket.baslik + ' - Doğru / Yanlış' }) %>
+</head>
+<body>
+
+<%
+    const aktifKullanici = typeof kullanici !== 'undefined' ? kullanici : null;
+    const geriUrl = (aktifKullanici && paket.Profession && paket.Profession.slug) ? '/kadro/' + paket.Profession.slug : '/';
+    const geriYazi = aktifKullanici ? 'Kadroya Dön' : 'Ana Sayfaya Dön';
+    const kullaniciAnahtari = aktifKullanici ? ('u_' + aktifKullanici.id) : 'misafir';
+    const temizSorular = sorular.map(s => ({
+        id: s.id,
+        soru_no: s.soru_no,
+        metin: s.metin,
+        dogruCevap: (s.dogruCevap || '').trim(),
+        aciklama: s.aciklama || '',
+        dayanak: s.dayanak || ''
+    }));
+    const sorularJson = JSON.stringify(temizSorular).replace(/<\//g, '<\\/');
+%>
+
+<%- include('../partials/studyLayoutTop', {
+    sayfaBasligi: paket.baslik + ' — Doğru / Yanlış',
+    ustAltBilgi: paket.Profession ? ((paket.Profession.Category ? paket.Profession.Category.ad + ' / ' : '') + paket.Profession.ad) : 'Doğru / Yanlış Etkinliği',
+    geriLink: geriUrl,
+    geriYazi: geriYazi,
+    seciliKadroSlug: paket.Profession ? paket.Profession.slug : '',
+    aktifStudyBolum: 'dy'
+}) %>
+
+    <div class="ta-welcome-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge rounded-pill text-bg-warning mb-2">İnteraktif Doğru / Yanlış</span>
+            <h1 class="heading-mac h3 mb-1"><%= paket.baslik %> — Doğru / Yanlış</h1>
+            <p class="text-subtle small mb-0">Cevaplarınız otomatik kaydedilir; bitirdiğinizde özet korunur veya sıfırlayıp baştan çözebilirsiniz.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge rounded-pill text-bg-dark px-3 py-2" id="dySayacRozet">1 / <%= temizSorular.length %></span>
+            <span class="badge rounded-pill text-bg-success px-3 py-2" id="dyDogruRozet">Doğru: 0</span>
+            <span class="badge rounded-pill text-bg-danger px-3 py-2" id="dyYanlisRozet">Yanlış: 0</span>
+            <% if (temizSorular.length > 0) { %>
+                <button type="button" id="dyUstSifirlaBtn" class="btn btn-pill-sm btn-outline-ink d-none">
+                    <i class="bi bi-arrow-counterclockwise"></i> Sıfırla
+                </button>
+            <% } %>
+        </div>
+    </div>
+
+    <% if (temizSorular.length === 0) { %>
+        <div class="ta-card p-4 text-subtle">Bu pakette doğru-yanlış sorusu bulunmuyor.</div>
+    <% } else { %>
+        <!-- İlerleme Çubuğu -->
+        <div class="progress progress-phosphor mb-4" style="height: 10px;">
+            <div class="progress-bar" id="dyProgressBar" style="width: 0%;"></div>
+        </div>
+
+        <!-- İnteraktif Soru Sahnesi -->
+        <div id="dySahne"></div>
+
+        <!-- Bitiş Özet Ekranı -->
+        <div id="dyOzetAlani" class="d-none"></div>
+
+        <script type="application/json" id="dySorularVeri"><%- sorularJson %></script>
+        <script>
+            (function () {
+                const sorular = JSON.parse(document.getElementById('dySorularVeri').textContent);
+                const storageKey = 'adalettv_dy_<%= paket.id %>_<%= kullaniciAnahtari %>';
+                const sahne = document.getElementById('dySahne');
+                const ozetAlani = document.getElementById('dyOzetAlani');
+                const progressBar = document.getElementById('dyProgressBar');
+                const sayacRozet = document.getElementById('dySayacRozet');
+                const dogruRozet = document.getElementById('dyDogruRozet');
+                const yanlisRozet = document.getElementById('dyYanlisRozet');
+                const ustSifirlaBtn = document.getElementById('dyUstSifirlaBtn');
+
+                let aktifIndex = 0;
+                let dogruSayisi = 0;
+                let yanlisSayisi = 0;
+                let tamamlandi = false;
+                let gecmis = [];
+
+                function kacisHtml(metin) {
+                    const div = document.createElement('div');
+                    div.textContent = metin || '';
+                    return div.innerHTML;
+                }
+
+                function kaydet() {
+                    try {
+                        localStorage.setItem(storageKey, JSON.stringify({
+                            aktifIndex: aktifIndex,
+                            tamamlandi: tamamlandi,
+                            cevaplar: gecmis.map(g => ({
+                                soruId: g.soru.id,
+                                secilen: g.secilen,
+                                dogruMu: g.dogruMu
+                            }))
+                        }));
+                    } catch (e) {}
+                }
+
+                function yukle() {
+                    try {
+                        const raw = localStorage.getItem(storageKey);
+                        if (!raw) return;
+                        const kayit = JSON.parse(raw);
+                        if (!kayit || !Array.isArray(kayit.cevaplar)) return;
+
+                        const soruMap = new Map(sorular.map(s => [s.id, s]));
+                        const yuklenenGecmis = [];
+                        let d = 0;
+                        let y = 0;
+
+                        kayit.cevaplar.forEach((c) => {
+                            const s = soruMap.get(c.soruId);
+                            if (!s) return;
+                            const dogruMu = c.secilen === s.dogruCevap;
+                            if (dogruMu) d++;
+                            else y++;
+                            yuklenenGecmis.push({ soru: s, secilen: c.secilen, dogruMu: dogruMu });
+                        });
+
+                        gecmis = yuklenenGecmis;
+                        dogruSayisi = d;
+                        yanlisSayisi = y;
+                        tamamlandi = Boolean(kayit.tamamlandi) && gecmis.length === sorular.length;
+                        aktifIndex = tamamlandi
+                            ? sorular.length - 1
+                            : Math.min(Math.max(0, gecmis.length), sorular.length - 1);
+                    } catch (e) {}
+                }
+
+                function sifirlaVeBasla() {
+                    try {
+                        localStorage.removeItem(storageKey);
+                    } catch (e) {}
+                    aktifIndex = 0;
+                    dogruSayisi = 0;
+                    yanlisSayisi = 0;
+                    tamamlandi = false;
+                    gecmis = [];
+                    ozetAlani.classList.add('d-none');
+                    sahne.classList.remove('d-none');
+                    soruyuCiz();
+                }
+
+                function guncelleUstBar() {
+                    const gosterilenNo = tamamlandi ? sorular.length : Math.min(aktifIndex + 1, sorular.length);
+                    sayacRozet.textContent = `${gosterilenNo} / ${sorular.length}`;
+                    dogruRozet.textContent = `Doğru: ${dogruSayisi}`;
+                    yanlisRozet.textContent = `Yanlış: ${yanlisSayisi}`;
+                    const yuzde = Math.round((gecmis.length / sorular.length) * 100);
+                    progressBar.style.width = `${yuzde}%`;
+                    if (ustSifirlaBtn) {
+                        ustSifirlaBtn.classList.toggle('d-none', gecmis.length === 0);
+                    }
+                }
+
+                function geriBildirimOlustur(soru, dogruMu, sonSoruMu) {
+                    return `
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <div class="fw-bold fs-5 mb-1 ${dogruMu ? 'text-success-emphasis' : 'text-danger-emphasis'}">
+                                    <i class="bi ${dogruMu ? 'bi-check-circle-fill' : 'bi-x-circle-fill'} me-1"></i>
+                                    ${dogruMu
+                                        ? 'Doğru bildiniz! (Cevap: ' + kacisHtml(soru.dogruCevap) + ')'
+                                        : 'Yanlış! Doğru cevap: ' + kacisHtml(soru.dogruCevap)}
+                                </div>
+                                ${soru.aciklama ? `<p class="mb-1 small">${kacisHtml(soru.aciklama)}</p>` : ''}
+                                ${soru.dayanak ? `<p class="mb-0 small text-subtle"><em>Dayanak: ${kacisHtml(soru.dayanak)}</em></p>` : ''}
+                            </div>
+                            <button type="button" id="dySonrakiBtn" class="btn btn-pill btn-ink flex-shrink-0">
+                                <span>${sonSoruMu ? 'Sonucu Gör' : 'Sonraki Soruya Geç'}</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                function soruyuCiz() {
+                    guncelleUstBar();
+                    const soru = sorular[aktifIndex];
+                    const mevcutKayit = gecmis.find(g => g.soru.id === soru.id) || null;
+
+                    sahne.innerHTML = `
+                        <div class="dy-stage-card p-4 p-md-5 w-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge rounded-pill text-bg-primary px-3 py-2">
+                                    Soru ${soru.soru_no || (aktifIndex + 1)}
+                                </span>
+                                <span class="small text-subtle fw-medium">${aktifIndex + 1}. İfade / ${sorular.length}</span>
+                            </div>
+
+                            <h2 class="heading-mac h3 mb-4 lh-base">${kacisHtml(soru.metin)}</h2>
+
+                            <div class="row g-3 g-md-4 mt-2">
+                                <div class="col-12 col-md-6">
+                                    <button type="button" class="dy-choice-card dy-choice-d" data-dy-secim="Doğru">
+                                        <span class="dy-choice-badge">D</span>
+                                        <span class="dy-choice-label">Doğru</span>
+                                    </button>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <button type="button" class="dy-choice-card dy-choice-y" data-dy-secim="Yanlış">
+                                        <span class="dy-choice-badge">Y</span>
+                                        <span class="dy-choice-label">Yanlış</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="dyGeriBildirim" class="d-none mt-4"></div>
+                        </div>
+                    `;
+
+                    const kartlar = sahne.querySelectorAll('[data-dy-secim]');
+                    const geriBildirim = document.getElementById('dyGeriBildirim');
+                    const sonSoruMu = aktifIndex === sorular.length - 1;
+
+                    function secimiUygula(secilen, yeniMi) {
+                        const dogruMu = secilen === soru.dogruCevap;
+
+                        kartlar.forEach((k) => {
+                            k.disabled = true;
+                            if (k.dataset.dySecim === secilen) {
+                                k.classList.add(dogruMu ? 'dy-card-correct' : 'dy-card-wrong');
+                            } else if (!dogruMu && k.dataset.dySecim === soru.dogruCevap) {
+                                k.classList.add('dy-card-hint-correct');
+                            } else {
+                                k.classList.add('dy-card-dimmed');
+                            }
+                        });
+
+                        if (yeniMi) {
+                            if (dogruMu) dogruSayisi++;
+                            else yanlisSayisi++;
+                            gecmis.push({ soru, secilen, dogruMu });
+                            kaydet();
+                            guncelleUstBar();
+                        }
+
+                        geriBildirim.className = 'dy-feedback-box mt-4 p-4 rounded-4 border ' + (dogruMu ? 'border-success bg-success-subtle' : 'border-danger bg-danger-subtle');
+                        geriBildirim.innerHTML = geriBildirimOlustur(soru, dogruMu, sonSoruMu);
+
+                        document.getElementById('dySonrakiBtn').addEventListener('click', () => {
+                            if (sonSoruMu) {
+                                tamamlandi = true;
+                                kaydet();
+                                ozetGoster();
+                            } else {
+                                aktifIndex++;
+                                kaydet();
+                                soruyuCiz();
+                            }
+                        });
+                    }
+
+                    if (mevcutKayit) {
+                        secimiUygula(mevcutKayit.secilen, false);
+                        return;
+                    }
+
+                    kartlar.forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            secimiUygula(btn.dataset.dySecim, true);
+                        });
+                    });
+                }
+
+                function ozetGoster() {
+                    tamamlandi = true;
+                    guncelleUstBar();
+                    sahne.classList.add('d-none');
+                    ozetAlani.classList.remove('d-none');
+                    const basari = Math.round((dogruSayisi / sorular.length) * 100);
+
+                    const satirlar = gecmis.map((g, i) => `
+                        <div class="ta-card p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <strong>${g.soru.soru_no || (i + 1)}. ${kacisHtml(g.soru.metin)}</strong>
+                                <span class="badge rounded-pill ${g.dogruMu ? 'text-bg-success' : 'text-bg-danger'} flex-shrink-0">
+                                    ${g.dogruMu ? 'Doğru' : 'Yanlış'}
+                                </span>
+                            </div>
+                            <div class="small text-subtle">
+                                Seçiminiz: <strong>${kacisHtml(g.secilen)}</strong> · Doğru Cevap: <strong>${kacisHtml(g.soru.dogruCevap)}</strong>
+                            </div>
+                            ${g.soru.aciklama ? `<div class="small mt-1">${kacisHtml(g.soru.aciklama)}</div>` : ''}
+                        </div>
+                    `).join('');
+
+                    ozetAlani.innerHTML = `
+                        <div class="row g-3 mb-4">
+                            <div class="col-6 col-lg-3">
+                                <div class="ta-stat-card ta-stat-primary">
+                                    <div class="small fw-semibold mb-1">Toplam İfade</div>
+                                    <div class="h2 fw-bold mb-0">${sorular.length}</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="ta-stat-card ta-stat-success">
+                                    <div class="small fw-semibold mb-1">Doğru</div>
+                                    <div class="h2 fw-bold mb-0">${dogruSayisi}</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="ta-stat-card ta-stat-danger">
+                                    <div class="small fw-semibold mb-1">Yanlış</div>
+                                    <div class="h2 fw-bold mb-0">${yanlisSayisi}</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="ta-stat-card ta-stat-phosphor">
+                                    <div class="small fw-semibold mb-1">Başarı Oranı</div>
+                                    <div class="h2 fw-bold mb-0">%${basari}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h2 class="h5 fw-bold mb-0">Kaydedilen Sonuçlar</h2>
+                                <small class="text-subtle">İsterseniz sonuçları sıfırlayıp testi baştan çözebilirsiniz.</small>
+                            </div>
+                            <button type="button" id="dyTekrarBtn" class="btn btn-pill-sm btn-phosphor">
+                                <i class="bi bi-arrow-counterclockwise"></i> Sıfırla ve Baştan Çöz
+                            </button>
+                        </div>
+
+                        <div class="d-grid gap-3">${satirlar}</div>
+                    `;
+
+                    document.getElementById('dyTekrarBtn').addEventListener('click', sifirlaVeBasla);
+                }
+
+                if (ustSifirlaBtn) {
+                    ustSifirlaBtn.addEventListener('click', sifirlaVeBasla);
+                }
+
+                yukle();
+                if (tamamlandi) {
+                    ozetGoster();
+                } else {
+                    soruyuCiz();
+                }
+            })();
+        </script>
+    <% } %>
+
+<%- include('../partials/studyLayoutBottom') %>
+
+</body>
+</html>

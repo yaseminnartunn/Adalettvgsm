@@ -1,20 +1,26 @@
-const {DataTypes} = require('sequelize');
-const sequlize = require('../config/database');
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
 
-const Announcement = sequlize.define('Announcement', {
+const Announcement = sequelize.define('Announcement', {
+
     baslik: {
         type: DataTypes.STRING,
-        allowNull: false 
+        allowNull: false
     },
 
     icerik: {
         type: DataTypes.TEXT,
         allowNull: false
     },
-
+    slug: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        unique: true
+    },
     tarih: {
-        type:DataTypes.DATE,
+        type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
     }
+
 });
-module.export = Announcement;
+module.exports = Announcement;

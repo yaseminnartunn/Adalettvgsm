@@ -1,0 +1,146 @@
+<%
+    const aktifKullanici = typeof kullanici !== 'undefined' ? kullanici : null;
+    const token = typeof csrfToken !== 'undefined' ? csrfToken : '';
+    const kadroListesi = typeof sidebarKadrolar !== 'undefined' ? sidebarKadrolar : [];
+    const aktifKadroSlug = typeof seciliKadroSlug !== 'undefined' ? seciliKadroSlug : '';
+    const aktifBolum = typeof aktifStudyBolum !== 'undefined' ? aktifStudyBolum : '';
+    const ustBaslik = typeof sayfaBasligi !== 'undefined' ? sayfaBasligi : 'Çalışma Alanı';
+    const altBilgi = typeof ustAltBilgi !== 'undefined' ? ustAltBilgi : 'AdaletTV GYS Eğitim & Sınav Modülü';
+    const geriUrl = typeof geriLink !== 'undefined' ? geriLink : '/';
+    const geriText = typeof geriYazi !== 'undefined' ? geriYazi : 'Ana Sayfaya Dön';
+%>
+<div class="study-shell">
+    <!-- Sol Sidebar (Masaüstü) -->
+    <aside class="study-sidebar d-none d-xl-flex" aria-label="Eğitim Menüsü">
+        <a href="/" class="brand-wrap text-decoration-none mb-4 justify-content-center">
+            <img src="/images/logo.webp" alt="AdaletTV GYS" class="brand-logo" style="height: 44px;">
+        </a>
+
+        <div class="ta-sidebar-caption">Gezinme</div>
+        <nav class="d-grid gap-1">
+            <a href="/" class="ta-sidebar-link">
+                <i class="bi bi-house-door"></i>
+                <span>Ana Sayfa</span>
+            </a>
+            <a href="<%= geriUrl %>" class="ta-sidebar-link <%= aktifBolum === 'kadro' ? 'active' : '' %>">
+                <i class="bi bi-grid-1x2"></i>
+                <span><%= aktifBolum === 'kadro' ? 'Kadro Özeti' : geriText %></span>
+            </a>
+            <a href="/#duyurular" class="ta-sidebar-link">
+                <i class="bi bi-megaphone"></i>
+                <span>Duyurular</span>
+            </a>
+            <a href="/site-haritasi" class="ta-sidebar-link">
+                <i class="bi bi-diagram-3"></i>
+                <span>Site Haritası</span>
+            </a>
+        </nav>
+
+        <% if (aktifKullanici && kadroListesi.length > 0) { %>
+            <div class="ta-sidebar-caption mt-3">Kadrolar</div>
+            <nav class="d-grid gap-1">
+                <% kadroListesi.forEach(item => { %>
+                    <a href="/kadro/<%= item.slug %>"
+                       class="ta-sidebar-link <%= aktifKadroSlug === item.slug && aktifBolum === 'kadro' ? 'active' : '' %>">
+                        <i class="bi bi-mortarboard"></i>
+                        <span class="text-truncate"><%= item.ad %></span>
+                    </a>
+                <% }) %>
+            </nav>
+        <% } %>
+
+        <div class="mt-auto pt-3 border-top">
+            <% if (aktifKullanici) { %>
+                <div class="small text-subtle px-2 mb-2">
+                    <i class="bi bi-person-circle text-primary me-1"></i>
+                    <strong><%= aktifKullanici.ad %></strong>
+                </div>
+                <% if (aktifKullanici.rol === 'admin') { %>
+                    <a href="/admin" class="btn btn-pill-sm btn-phosphor w-100 mb-2">Yönetim Paneli</a>
+                <% } %>
+                <form action="/cikis" method="POST" class="d-grid">
+                    <input type="hidden" name="_csrf" value="<%= token %>">
+                    <button type="submit" class="btn btn-pill-sm btn-outline-ink">Çıkış Yap</button>
+                </form>
+            <% } else { %>
+                <div class="p-3 rounded-4 bg-light border mb-2 small text-subtle">
+                    Ücretsiz misafir deneme sürümüyle çalışıyorsunuz.
+                </div>
+                <a href="/giris" class="btn btn-pill-sm btn-ink w-100 mb-2">Giriş Yap</a>
+                <a href="/kayit" class="btn btn-pill-sm btn-outline-ink w-100">Kayıt Ol</a>
+            <% } %>
+        </div>
+    </aside>
+
+    <!-- Mobil Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start d-xl-none" tabindex="-1" id="studyMobilSidebar" aria-labelledby="studyMobilLabel">
+        <div class="offcanvas-header border-bottom">
+            <a href="/" id="studyMobilLabel" class="brand-wrap text-decoration-none">
+                <img src="/images/logo.webp" alt="AdaletTV GYS" class="brand-logo" style="height: 38px;">
+            </a>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div class="ta-sidebar-caption">Gezinme</div>
+            <nav class="d-grid gap-1 mb-3">
+                <a href="/" class="ta-sidebar-link"><i class="bi bi-house-door"></i><span>Ana Sayfa</span></a>
+                <a href="<%= geriUrl %>" class="ta-sidebar-link <%= aktifBolum === 'kadro' ? 'active' : '' %>">
+                    <i class="bi bi-grid-1x2"></i><span><%= geriText %></span>
+                </a>
+                <a href="/#duyurular" class="ta-sidebar-link"><i class="bi bi-megaphone"></i><span>Duyurular</span></a>
+            </nav>
+
+            <% if (aktifKullanici && kadroListesi.length > 0) { %>
+                <div class="ta-sidebar-caption">Kadrolar</div>
+                <nav class="d-grid gap-1 mb-3">
+                    <% kadroListesi.forEach(item => { %>
+                        <a href="/kadro/<%= item.slug %>" class="ta-sidebar-link <%= aktifKadroSlug === item.slug ? 'active' : '' %>">
+                            <i class="bi bi-mortarboard"></i><span><%= item.ad %></span>
+                        </a>
+                    <% }) %>
+                </nav>
+            <% } %>
+
+            <div class="mt-auto pt-3 border-top d-grid gap-2">
+                <% if (aktifKullanici) { %>
+                    <form action="/cikis" method="POST" class="d-grid">
+                        <input type="hidden" name="_csrf" value="<%= token %>">
+                        <button type="submit" class="btn btn-pill-sm btn-outline-ink">Çıkış Yap</button>
+                    </form>
+                <% } else { %>
+                    <a href="/giris" class="btn btn-pill-sm btn-ink">Giriş Yap</a>
+                    <a href="/kayit" class="btn btn-pill-sm btn-outline-ink">Kayıt Ol</a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ Tam Genişlik Çalışma Alanı -->
+    <div class="study-main">
+        <header class="study-topbar d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <button type="button"
+                        class="btn btn-circle-mac btn-outline-ink d-xl-none flex-shrink-0"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#studyMobilSidebar"
+                        aria-label="Menüyü Aç">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div class="min-w-0">
+                    <div class="small text-subtle text-truncate"><%= altBilgi %></div>
+                    <div class="fw-bold text-dark text-truncate"><%= ustBaslik %></div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="<%= geriUrl %>" class="btn btn-pill-sm btn-outline-ink">
+                    <i class="bi bi-arrow-left"></i>
+                    <span class="d-none d-sm-inline"><%= geriText %></span>
+                </a>
+                <% if (aktifKullanici && aktifKullanici.rol === 'admin') { %>
+                    <a href="/admin" class="btn btn-pill-sm btn-phosphor d-none d-md-inline-flex">Yönetim</a>
+                <% } %>
+            </div>
+        </header>
+
+        <main class="study-content">

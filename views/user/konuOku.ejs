@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: konu.baslik }) %>
+</head>
+<body>
+
+<%- include('../partials/studyLayoutTop', {
+    sayfaBasligi: konu.baslik,
+    ustAltBilgi: konu.Profession ? ((konu.Profession.Category ? konu.Profession.Category.ad + ' / ' : '') + konu.Profession.ad) : 'Konu Anlatımı',
+    geriLink: konu.Profession && konu.Profession.slug ? '/kadro/' + konu.Profession.slug : '/',
+    geriYazi: 'Kadroya Dön',
+    seciliKadroSlug: konu.Profession ? konu.Profession.slug : '',
+    aktifStudyBolum: 'konu'
+}) %>
+
+    <div class="ta-welcome-banner mb-4">
+        <span class="badge rounded-pill text-bg-primary mb-2">Konu Anlatımı</span>
+        <h1 class="heading-mac h2 mb-1"><%= konu.baslik %></h1>
+        <% if (konu.aciklama) { %>
+            <p class="text-subtle mb-0"><%= konu.aciklama %></p>
+        <% } %>
+    </div>
+
+    <article class="ta-card p-4 p-md-5 w-100">
+        <div style="white-space: pre-line; line-height: 1.9; font-size: 1.05rem;"><%= konu.icerik %></div>
+    </article>
+
+<%- include('../partials/studyLayoutBottom') %>
+
+</body>
+</html>

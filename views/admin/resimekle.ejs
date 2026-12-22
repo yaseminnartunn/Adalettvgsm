@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: 'Resim Ekle' }) %>
+</head>
+<body>
+
+<%- include('../partials/navbar') %>
+
+<main class="container-mac py-4">
+    <%- include('../partials/adminNav', { sayfaBasligi: 'Yeni Resim Ekle', aktifAdminSayfa: 'galeri' }) %>
+
+    <div class="card-mac p-4 p-md-5 mx-auto" style="max-width: 640px;">
+        <form action="/admin/resimEkle" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="mb-3">
+                <label for="baslik" class="form-label fw-semibold">Resim Başlığı</label>
+                <input type="text" id="baslik" name="baslik" class="form-control rounded-4" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="resim" class="form-label fw-semibold">Resim Seç</label>
+                <input type="file" id="resim" name="resim" accept="image/*" class="form-control rounded-4" required>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-pill-sm btn-crimson">Resmi Yükle</button>
+                <a href="/admin/galeri" class="btn btn-pill-sm btn-outline-ink">Galeriye Dön</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
+
+</body>
+</html>

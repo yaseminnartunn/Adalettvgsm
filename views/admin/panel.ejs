@@ -1,51 +1,202 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>Admin Paneli | AdaletTV GYS</title>
+    <%- include('../partials/head', { sayfaBasligi: 'Yönetim Paneli' }) %>
 </head>
 <body>
-    <h1>AdaletTV GYS - Yönetim Paneli</h1>
 
-    <h2>Hoş geldin, <%= kullanici.ad %>!</h2>
+<%- include('../partials/navbar') %>
 
-    <nav>
-        <ul>
-            <li><a href="/">Ana Sayfa</a></li>
-            <li><a href="/cikis">Çıkış Yap</a></li>
-        </ul>
-    </nav>
+<main class="container-mac py-4">
+    <%- include('../partials/adminNav', { sayfaBasligi: 'Hoş geldin, ' + kullanici.ad + '!', aktifAdminSayfa: 'panel' }) %>
 
-    <h3>Yönetim İşlemleri</h3>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a href="/admin/ziyaretler" class="stat-card-mac d-block text-decoration-none text-dark">
+                <div class="small text-subtle mb-2">Toplam Ziyaret</div>
+                <div class="stat-number text-dark"><%= toplamZiyaret %></div>
+                <div class="small text-primary mt-2 fw-semibold">Detayları gör <i class="bi bi-arrow-right"></i></div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-mac">
+                <div class="small text-subtle mb-2">Bugünkü Toplam Ziyaret</div>
+                <div class="stat-number text-dark"><%= bugunZiyaret %></div>
+                <div class="small text-subtle mt-2">Günlük sayfa görüntüleme</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-mac">
+                <div class="small text-subtle mb-2">Bugünkü Tekil Ziyaretçi</div>
+                <div class="stat-number text-primary"><%= gunlukTekilZiyaretci %></div>
+                <div class="small text-subtle mt-2">Oturum bazlı tekil kişi</div>
+            </div>
+        </div>
+    </div>
 
-    <p>
-        <a href="/admin/kullanicilar">Kullanıcı Yönetimi</a>
-    </p>
+    <%
+        const moduller = [
+            {
+                baslik: 'Konu Anlatımları',
+                alt: 'Kadro bazlı ders içerikleri',
+                banner: 'banner-grad-1',
+                avatarBg: 'background: linear-gradient(135deg, #2563eb, #4f46e5);',
+                ikon: 'bi-journal-text',
+                etiket: 'StudySet',
+                etiketRenk: 'background: #7c3aed;',
+                ekSayi: '+8 Kadro',
+                m1Val: 'Aktif', m1Lbl: 'Durum',
+                m2Val: 'Slug', m2Lbl: 'SEO URL',
+                m3Val: 'CRUD', m3Lbl: 'Yönetim',
+                href: '/admin/studySets',
+                buton: 'İçerikleri Yönet'
+            },
+            {
+                baslik: 'Soru Paketleri',
+                alt: 'JSON toplu soru yükleme',
+                banner: 'banner-grad-2',
+                avatarBg: 'background: linear-gradient(135deg, #059669, #2563eb);',
+                ikon: 'bi-collection',
+                etiket: '3 Mod',
+                etiketRenk: 'background: #2563eb;',
+                ekSayi: 'JSON',
+                m1Val: 'Cevaplı', m1Lbl: 'Soru Bankası',
+                m2Val: 'Test', m2Lbl: 'Çoktan Seç.',
+                m3Val: 'D / Y', m3Lbl: 'Etkinlik',
+                href: '/admin/soruPaketleri',
+                buton: 'Paketleri Yönet'
+            },
+            {
+                baslik: 'Duyuru Yönetimi',
+                alt: 'Ana sayfa haber & ilanları',
+                banner: 'banner-grad-3',
+                avatarBg: 'background: linear-gradient(135deg, #c8102e, #f97316);',
+                ikon: 'bi-megaphone',
+                etiket: 'Yayın',
+                etiketRenk: 'background: #e11d48;',
+                ekSayi: 'Sitemap',
+                m1Val: 'Herkese', m1Lbl: 'Görünürlük',
+                m2Val: 'Slug', m2Lbl: 'Detay URL',
+                m3Val: 'Aktif', m3Lbl: 'Durum',
+                href: '/admin/duyurular',
+                buton: 'Duyuruları Yönet'
+            },
+            {
+                baslik: 'Resim Galerisi',
+                alt: 'Görsel yükleme ve vitrin',
+                banner: 'banner-grad-4',
+                avatarBg: 'background: linear-gradient(135deg, #0284c7, #10b981);',
+                ikon: 'bi-images',
+                etiket: 'Multer',
+                etiketRenk: 'background: #0284c7;',
+                ekSayi: 'LaserFlow',
+                m1Val: 'Local', m1Lbl: 'Depolama',
+                m2Val: 'Kayan', m2Lbl: 'Vitrin',
+                m3Val: 'Aktif', m3Lbl: 'Durum',
+                href: '/admin/galeri',
+                buton: 'Galeriyi Yönet'
+            },
+            {
+                baslik: 'Kullanıcı Yönetimi',
+                alt: 'Üye ve rol listesi',
+                banner: 'banner-grad-1',
+                avatarBg: 'background: linear-gradient(135deg, #1e293b, #3b82f6);',
+                ikon: 'bi-people',
+                etiket: '3 Rol',
+                etiketRenk: 'background: #334155;',
+                ekSayi: 'Bcrypt',
+                m1Val: 'Admin', m1Lbl: 'Yönetici',
+                m2Val: 'User', m2Lbl: 'Üye',
+                m3Val: 'Misafir', m3Lbl: 'Deneme',
+                href: '/admin/kullanicilar',
+                buton: 'Kullanıcıları Gör'
+            },
+            {
+                baslik: 'Çevrimiçi Kullanıcılar',
+                alt: 'Anlık oturum takibi',
+                banner: 'banner-grad-2',
+                avatarBg: 'background: linear-gradient(135deg, #16a34a, #0ea5e9);',
+                ikon: 'bi-broadcast',
+                etiket: 'Canlı',
+                etiketRenk: 'background: #16a34a;',
+                ekSayi: '5 Dk',
+                m1Val: '5 dk', m1Lbl: 'Pencere',
+                m2Val: 'Session', m2Lbl: 'Takip',
+                m3Val: 'Aktif', m3Lbl: 'Durum',
+                href: '/admin/online',
+                buton: 'Aktifleri İzle'
+            },
+            {
+                baslik: 'Ziyaret Kayıtları',
+                alt: 'Trafik ve tekil ziyaretçi',
+                banner: 'banner-grad-3',
+                avatarBg: 'background: linear-gradient(135deg, #6366f1, #ec4899);',
+                ikon: 'bi-bar-chart-line',
+                etiket: 'Analiz',
+                etiketRenk: 'background: #6366f1;',
+                ekSayi: 'Günlük',
+                m1Val: toplamZiyaret, m1Lbl: 'Toplam',
+                m2Val: bugunZiyaret, m2Lbl: 'Bugün',
+                m3Val: gunlukTekilZiyaretci, m3Lbl: 'Tekil',
+                href: '/admin/ziyaretler',
+                buton: 'Kayıtları İncele'
+            }
+        ];
+    %>
 
-    <h3>Ziyaret İstatistikleri</h3>
+    <div class="row g-4">
+        <% moduller.forEach(m => { %>
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="admin-showcase-card">
+                    <div class="admin-showcase-banner <%= m.banner %>"></div>
 
-    <p>
-        <a href="/admin/ziyaretler">
-            Toplam Ziyaret: <%= toplamZiyaret %>
-        </a>
-    </p>
+                    <div class="admin-showcase-avatar" style="<%= m.avatarBg %>">
+                        <i class="bi <%= m.ikon %>"></i>
+                    </div>
 
-    <p>
-        Bugünkü Toplam Ziyaret: <%= bugunZiyaret %>
-    </p>
+                    <div class="admin-showcase-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <h2 class="h6 fw-bold mb-0"><%= m.baslik %></h2>
+                                <div class="small text-subtle"><%= m.alt %></div>
+                            </div>
+                            <a href="<%= m.href %>" class="admin-showcase-save" title="<%= m.baslik %>">
+                                <i class="bi bi-bookmark"></i>
+                            </a>
+                        </div>
 
-    <p>
-        Bugünkü Tekil Ziyaretçi: <%= gunlukTekilZiyaretci %>
-    </p>
+                        <div class="admin-showcase-tags">
+                            <span class="admin-tag-pill">
+                                <span class="admin-tag-dot" style="<%= m.etiketRenk %>"><i class="bi bi-stars"></i></span>
+                                <%= m.etiket %>
+                            </span>
+                            <span class="admin-tag-pill text-subtle"><%= m.ekSayi %></span>
+                        </div>
 
-    <p><a href="/admin/online">Çevrimiçi Kullanıcılar</a></p>
+                        <div class="admin-showcase-metrics">
+                            <div>
+                                <div class="admin-metric-val"><%= m.m1Val %></div>
+                                <div class="admin-metric-lbl"><%= m.m1Lbl %></div>
+                            </div>
+                            <div>
+                                <div class="admin-metric-val"><%= m.m2Val %></div>
+                                <div class="admin-metric-lbl"><%= m.m2Lbl %></div>
+                            </div>
+                            <div>
+                                <div class="admin-metric-val"><%= m.m3Val %></div>
+                                <div class="admin-metric-lbl"><%= m.m3Lbl %></div>
+                            </div>
+                        </div>
 
-    <h3>Diğer Yönetim İşlemleri</h3>
+                        <a href="<%= m.href %>" class="admin-showcase-cta"><%= m.buton %></a>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</main>
 
-    <p>Duyuru Yönetimi</p>
-    <p>Soru Yönetimi</p>
-    <p>Resim Galerisi</p>
+<%- include('../partials/footer') %>
 
 </body>
 </html>

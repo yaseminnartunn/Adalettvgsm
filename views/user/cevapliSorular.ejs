@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: paket.baslik + ' - Cevaplı Sorular' }) %>
+</head>
+<body>
+
+<%
+    const aktifKullanici = typeof kullanici !== 'undefined' ? kullanici : null;
+    const geriUrl = (aktifKullanici && paket.Profession && paket.Profession.slug) ? '/kadro/' + paket.Profession.slug : '/';
+    const geriYazi = aktifKullanici ? 'Kadroya Dön' : 'Ana Sayfaya Dön';
+%>
+
+<%- include('../partials/studyLayoutTop', {
+    sayfaBasligi: paket.baslik + ' — Cevaplı Sorular',
+    ustAltBilgi: paket.Profession ? ((paket.Profession.Category ? paket.Profession.Category.ad + ' / ' : '') + paket.Profession.ad) : 'Soru Bankası',
+    geriLink: geriUrl,
+    geriYazi: geriYazi,
+    seciliKadroSlug: paket.Profession ? paket.Profession.slug : '',
+    aktifStudyBolum: 'cevapli'
+}) %>
+
+    <div class="ta-welcome-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge rounded-pill text-bg-dark mb-2">Klasik Soru Bankası</span>
+            <h1 class="heading-mac h3 mb-1"><%= paket.baslik %> — Cevaplı Sorular</h1>
+            <p class="text-subtle small mb-0">Toplam <%= sorular.length %> adet açıklamalı soru bulunuyor.</p>
+        </div>
+        <% if (sorular.length > 0) { %>
+            <button type="button" id="hepsiniAcBtn" class="btn btn-pill-sm btn-phosphor">Tüm Cevapları Göster</button>
+        <% } %>
+    </div>
+
+    <% if (sorular.length === 0) { %>
+        <div class="ta-card p-4 text-subtle">Bu pakette cevaplı soru bulunmuyor.</div>
+    <% } else { %>
+        <div class="row g-3">
+            <% sorular.forEach(soru => { %>
+                <div class="col-12 col-xxl-6">
+                    <div class="ta-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge rounded-pill text-bg-primary">Soru <%= soru.soru_no %></span>
+                            </div>
+                            <h2 class="h5 fw-bold mb-3"><%= soru.metin %></h2>
+                        </div>
+
+                        <div>
+                            <button type="button" class="btn btn-pill-sm btn-outline-ink cevap-toggle-btn" data-hedef="cevap-<%= soru.id %>">
+                                Cevabı Göster
+                            </button>
+
+                            <div id="cevap-<%= soru.id %>" class="mt-3 p-3 rounded-4 border d-none cevap-kutusu" style="background-color: #f8fafc;">
+                                <p class="mb-1"><strong>Cevap:</strong> <%= soru.dogruCevap %></p>
+                                <% if (soru.aciklama) { %>
+                                    <p class="text-subtle small mb-1"><strong>Açıklama:</strong> <%= soru.aciklama %></p>
+                                <% } %>
+                                <% if (soru.dayanak) { %>
+                                    <p class="text-subtle small mb-0"><em>Dayanak: <%= soru.dayanak %></em></p>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+
+<script>
+    const butonlar = document.querySelectorAll('.cevap-toggle-btn');
+    butonlar.forEach((btn) => {
+        btn.addEventListener('click', function () {
+            const kutu = document.getElementById(this.dataset.hedef);
+            const gizliMi = kutu.classList.contains('d-none');
+            kutu.classList.toggle('d-none');
+            this.textContent = gizliMi ? 'Cevabı Gizle' : 'Cevabı Göster';
+        });
+    });
+
+    const hepsiniAcBtn = document.getElementById('hepsiniAcBtn');
+    if (hepsiniAcBtn) {
+        let hepsiAcik = false;
+        hepsiniAcBtn.addEventListener('click', function () {
+            hepsiAcik = !hepsiAcik;
+            document.querySelectorAll('.cevap-kutusu').forEach((kutu) => {
+                kutu.classList.toggle('d-none', !hepsiAcik);
+            });
+            butonlar.forEach((btn) => {
+                btn.textContent = hepsiAcik ? 'Cevabı Gizle' : 'Cevabı Göster';
+            });
+            this.textContent = hepsiAcik ? 'Tüm Cevapları Gizle' : 'Tüm Cevapları Göster';
+        });
+    }
+</script>
+
+<%- include('../partials/studyLayoutBottom') %>
+
+</body>
+</html>

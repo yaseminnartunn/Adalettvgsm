@@ -32,7 +32,7 @@ exports.kayit = async (req, res) => {
 
 exports.giris = async (req, res) => {
     try {
-        const { email, sifre } = req.body;
+        const { email, sifre, beniHatirla } = req.body;
 
         const kullanici = await User.findOne({ where: { email } });
 
@@ -52,10 +52,22 @@ exports.giris = async (req, res) => {
             rol: kullanici.rol
         };
 
-        if(kullanici.rol === 'admin') {
+        if (beniHatirla) {
+            req.session.cookie.maxAge = 15 * 60 * 1000;
+        } else {
+            req.session.cookie.expires = false;
+        }
+
+        await OnlineUser.upsert({
+            sessionId: req.sessionID,
+            userId: kullanici.id,
+            lastActiveAt: new Date()
+        });
+
+        if (kullanici.rol === 'admin') {
             res.redirect('/admin');
         } else {
-            res.redirect('/'); 
+            res.redirect('/');
         }
     } catch (error) {
         console.log(error);
@@ -76,6 +88,7 @@ exports.cikis = async (req, res) => {
                 return res.status(500).send('Çıkış yapılırken hata oluştu.');
             }
 
+            res.clearCookie('connect.sid');
             res.redirect('/giris');
         });
 
@@ -90,5 +103,5 @@ exports.kullanicilariListele = async (req, res) => {
         attributes: { exclude: ['sifre'] }
     });
 
-    res.render('admin/kullanicilar', {kullanicilar: kullanicilar});
+    res.render('admin/kullanicilar', { kullanicilar: kullanicilar });
 };

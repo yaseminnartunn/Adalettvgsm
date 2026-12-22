@@ -1,0 +1,41 @@
+<%
+    const aktifSayfa = typeof aktifAdminSayfa !== 'undefined' ? aktifAdminSayfa : '';
+%>
+<div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <span class="badge text-bg-dark rounded-pill mb-1">Yönetim Paneli</span>
+            <h1 class="h3 fw-bold mb-0"><%= typeof sayfaBasligi !== 'undefined' ? sayfaBasligi : 'Admin Paneli' %></h1>
+        </div>
+        <a href="/" class="btn btn-pill-sm btn-outline-ink">
+            <i class="bi bi-house"></i> Siteye Dön
+        </a>
+    </div>
+
+    <ul class="nav admin-subnav flex-wrap gap-2">
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'panel' ? 'active' : '' %>" href="/admin">Özet</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'konu' ? 'active' : '' %>" href="/admin/studySets">Konu Anlatımları</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'soru' ? 'active' : '' %>" href="/admin/soruPaketleri">Soru Paketleri</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'duyuru' ? 'active' : '' %>" href="/admin/duyurular">Duyurular</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'galeri' ? 'active' : '' %>" href="/admin/galeri">Galeri</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'kullanici' ? 'active' : '' %>" href="/admin/kullanicilar">Kullanıcılar</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'online' ? 'active' : '' %>" href="/admin/online">Çevrimiçi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= aktifSayfa === 'ziyaret' ? 'active' : '' %>" href="/admin/ziyaretler">Ziyaretler</a>
+        </li>
+    </ul>
+</div>

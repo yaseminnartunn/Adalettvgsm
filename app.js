@@ -1,8 +1,8 @@
 const express = require('express');
 const app = express();
-const session= require('express-session')
+const session = require('express-session')
 
-const userRoutes= require('./routes/user')
+const userRoutes = require('./routes/user')
 const { csrfSync } = require('csrf-sync');
 const User = require('./models/user');
 const Announcement = require('./models/Announcement');
@@ -11,32 +11,83 @@ const Profession = require('./models/Profession');
 const StudySet = require('./models/StudySet');
 const Question = require('./models/Questions');
 const QuestionOption = require('./models/QuestionOption');
+const QuestionPackage = require('./models/QuestionPackage');
 const Visit = require('./models/Visit');
+const Gallery = require('./models/Gallery');
 const OnlineUser = require('./models/OnlineUser');
+const upload = require('./middleware/upload');
+const uploadJson = require('./middleware/uploadJson');
 const onlineTracking = require('./middleware/onlineTracking');
+const { benzersizslugolstur } = require('./utils/slugOlustur');
 const path = require('path');
 const sequelize = require('./config/database');
 app.set('views', path.join(__dirname, 'views'));
 
 app.set('view engine', 'ejs');
-app.use(express.urlencoded({ extended: true })); 
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.use(session({
     secret: 'adalettvgys-gizli-anahtar',
     resave: false,
     saveUninitialized: false
 }));
+
+app.use('/admin/resimEkle', (req, res, next) => {
+    if (req.method === 'POST') {
+        return upload.single('resim')(req, res, next);
+    }
+    next();
+});
+
+app.use('/admin/soruPaketiYukle', (req, res, next) => {
+    if (req.method === 'POST') {
+        return uploadJson.single('soruDosyasi')(req, res, (err) => {
+            if (err) {
+                return res.status(400).send(err.message);
+            }
+            next();
+        });
+    }
+    next();
+});
+
 const { csrfSynchronisedProtection, generateToken } = csrfSync({
-    getTokenFromRequest: (req) => req.body._csrf
+    getTokenFromRequest: (req) => req.body?._csrf
 });
 
 app.use(csrfSynchronisedProtection);
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
     res.locals.csrfToken = generateToken(req);
+    res.locals.kullanici = req.session.kullanici || null;
+    res.locals.sonGaleriResmi = '/images/bg-2.png';
+    res.locals.sidebarKadrolar = [];
+
+    if (req.method === 'GET' && !req.path.includes('.')) {
+        try {
+            const sonResim = await Gallery.findOne({
+                order: [['createdAt', 'DESC']],
+                attributes: ['resimYolu']
+            });
+            if (sonResim && sonResim.resimYolu) {
+                res.locals.sonGaleriResmi = sonResim.resimYolu;
+            }
+            if (req.session.kullanici) {
+                res.locals.sidebarKadrolar = await Profession.findAll({
+                    attributes: ['id', 'ad', 'slug'],
+                    order: [['id', 'ASC']]
+                });
+            }
+        } catch (err) {
+            console.log('Locals yükleme hatası:', err.message);
+        }
+    }
     next();
 });
-app.use(express.static('public'));
-app.use(express.json()); 
+
+
 app.use(onlineTracking);
 
 const PORT = 3001;
@@ -53,6 +104,8 @@ sequelize.sync()
 
         await kadrolariEkle();
         console.log('Kadrolar eklendi veya zaten mevcut.');
+        await eksikSluglariDoldur();
+        console.log('Eksik slug alanları kontrol edildi.');
 
         app.listen(PORT, () => {
             console.log(`Server is running on http://localhost:${PORT}`);
@@ -83,8 +136,8 @@ const kadrolariEkle = async () => {
     });
 
     if (!adalet || !ceza) {
-    throw new Error('Ana kategoriler bulunamadı!');
-}
+        throw new Error('Ana kategoriler bulunamadı!');
+    }
 
     const adaletKadrolari = [
         'Yazı İşleri Müdürlüğü',
@@ -119,11 +172,31 @@ const kadrolariEkle = async () => {
     }
 };
 
-const homePage= (req, res) => {
+const eksikSluglariDoldur = async () => {
+    const hedefler = [
+        { model: Category, alan: 'ad' },
+        { model: Profession, alan: 'ad' },
+        { model: StudySet, alan: 'baslik' },
+        { model: QuestionPackage, alan: 'baslik' },
+        { model: Announcement, alan: 'baslik' }
+    ];
+
+    for (const hedef of hedefler) {
+        const kayitlar = await hedef.model.findAll({
+            where: { slug: null }
+        });
+
+        for (const kayit of kayitlar) {
+            kayit.slug = await benzersizslugolstur(hedef.model, kayit[hedef.alan], kayit.id);
+            await kayit.save();
+        }
+    }
+};
+
+const homePage = (req, res) => {
     res.render('anasayfa');
 }
 
 const homeRoutes = require('./routes/homeRoutes');
 app.use('/', homeRoutes);
 app.use('/', userRoutes);
-

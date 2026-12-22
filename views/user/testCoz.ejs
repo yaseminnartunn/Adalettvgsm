@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: paket.baslik + ' - Test' }) %>
+</head>
+<body>
+
+<%
+    const aktifKullanici = typeof kullanici !== 'undefined' ? kullanici : null;
+    const geriUrl = (aktifKullanici && paket.Profession && paket.Profession.slug) ? '/kadro/' + paket.Profession.slug : '/';
+    const geriYazi = aktifKullanici ? 'Kadroya Dön' : 'Ana Sayfaya Dön';
+%>
+
+<%- include('../partials/studyLayoutTop', {
+    sayfaBasligi: paket.baslik + ' — Test',
+    ustAltBilgi: paket.Profession ? ((paket.Profession.Category ? paket.Profession.Category.ad + ' / ' : '') + paket.Profession.ad) : 'Çoktan Seçmeli Sınav',
+    geriLink: geriUrl,
+    geriYazi: geriYazi,
+    seciliKadroSlug: paket.Profession ? paket.Profession.slug : '',
+    aktifStudyBolum: 'test'
+}) %>
+
+    <div class="ta-welcome-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge rounded-pill text-bg-primary mb-2">Çoktan Seçmeli Test</span>
+            <h1 class="heading-mac h3 mb-1"><%= paket.baslik %> — Sınav Ekranı</h1>
+            <p class="text-subtle small mb-0">Toplam <%= sorular.length %> soru. İşaretledikten sonra alttan testi tamamlayabilirsiniz.</p>
+        </div>
+        <% if (sonuc) { %>
+            <a href="/paket/<%= paket.slug %>/test" class="btn btn-pill-sm btn-ink">Testi Tekrar Çöz</a>
+        <% } %>
+    </div>
+
+    <% if (sonuc) { %>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="ta-stat-card ta-stat-primary">
+                    <div class="small fw-semibold mb-1">Toplam Soru</div>
+                    <div class="h2 fw-bold mb-0"><%= sonuc.toplam %></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ta-stat-card ta-stat-success">
+                    <div class="small fw-semibold mb-1">Doğru Sayısı</div>
+                    <div class="h2 fw-bold mb-0"><%= sonuc.dogruSayisi %></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ta-stat-card ta-stat-danger">
+                    <div class="small fw-semibold mb-1">Yanlış Sayısı</div>
+                    <div class="h2 fw-bold mb-0"><%= sonuc.yanlisSayisi %></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ta-stat-card ta-stat-warning">
+                    <div class="small fw-semibold mb-1">Boş Sayısı</div>
+                    <div class="h2 fw-bold mb-0"><%= sonuc.bosSayisi %></div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <% if (sorular.length === 0) { %>
+        <div class="ta-card p-4 text-subtle">Bu pakette çoktan seçmeli soru bulunmuyor.</div>
+    <% } else { %>
+        <form action="/paket/<%= paket.slug %>/test" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="row g-4">
+                <% sorular.forEach(soru => {
+                    const detay = sonuc ? sonuc.detaylar[soru.id] : null;
+                %>
+                    <div class="col-12 col-xxl-6">
+                        <div class="ta-card p-4 h-100 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <h2 class="h5 fw-bold mb-0"><%= soru.soru_no %>. <%= soru.metin %></h2>
+                                <% if (detay) { %>
+                                    <% if (!detay.secilen) { %>
+                                        <span class="badge rounded-pill text-bg-secondary flex-shrink-0">Boş</span>
+                                    <% } else if (detay.dogruMu) { %>
+                                        <span class="badge rounded-pill text-bg-success flex-shrink-0">Doğru</span>
+                                    <% } else { %>
+                                        <span class="badge rounded-pill text-bg-danger flex-shrink-0">Yanlış</span>
+                                    <% } %>
+                                <% } %>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-1">
+                                <% (soru.QuestionOptions || []).forEach(secenek => {
+                                    let ekstra = '';
+                                    if (detay) {
+                                        if (secenek.harf === soru.dogruCevap) {
+                                            ekstra = 'border-success bg-success-subtle';
+                                        } else if (detay.secilen === secenek.harf && !detay.dogruMu) {
+                                            ekstra = 'border-danger bg-danger-subtle';
+                                        }
+                                    }
+                                %>
+                                    <label class="ta-option-label d-flex align-items-center gap-3 <%= ekstra %>">
+                                        <input class="form-check-input mt-0 flex-shrink-0"
+                                               type="radio"
+                                               name="cevaplar[<%= soru.id %>]"
+                                               value="<%= secenek.harf %>"
+                                               <%= detay && detay.secilen === secenek.harf ? 'checked' : '' %>
+                                               <%= sonuc ? 'disabled' : '' %>>
+                                        <span><strong><%= secenek.harf %>)</strong> <%= secenek.metin %></span>
+                                    </label>
+                                <% }) %>
+                            </div>
+
+                            <% if (detay) { %>
+                                <div class="mt-auto pt-3">
+                                    <div class="p-3 rounded-4 border" style="background-color: #f8fafc;">
+                                        <p class="mb-1"><strong>Doğru Cevap:</strong> <%= soru.dogruCevap %></p>
+                                        <% if (soru.aciklama) { %>
+                                            <p class="text-subtle small mb-1"><strong>Açıklama:</strong> <%= soru.aciklama %></p>
+                                        <% } %>
+                                        <% if (soru.dayanak) { %>
+                                            <p class="text-subtle small mb-0"><em>Dayanak: <%= soru.dayanak %></em></p>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <% if (!sonuc) { %>
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-pill btn-phosphor px-5">
+                        <span>Testi Bitir ve Kontrol Et</span>
+                        <i class="bi bi-check2-circle"></i>
+                    </button>
+                </div>
+            <% } %>
+        </form>
+    <% } %>
+
+<%- include('../partials/studyLayoutBottom') %>
+
+</body>
+</html>

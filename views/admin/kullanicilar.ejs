@@ -1,39 +1,50 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>Kullanıcı Yönetimi</title>
+    <%- include('../partials/head', { sayfaBasligi: 'Kullanıcı Yönetimi' }) %>
 </head>
 <body>
-    <h1>Kullanıcı Yönetimi</h1>
 
-    <a href="/admin">Admin Paneline Dön</a>
+<%- include('../partials/navbar') %>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Ad</th>
-                <th>Soyad</th>
-                <th>Branş</th>
-                <th>E-posta</th>
-                <th>Rol</th>
-            </tr>
-        </thead>
+<main class="container-mac py-4">
+    <%- include('../partials/adminNav', { sayfaBasligi: 'Kullanıcı Yönetimi', aktifAdminSayfa: 'kullanici' }) %>
 
-        <tbody>
-            <% kullanicilar.forEach(kullanici => { %>
-                <tr>
-                    <td><%= kullanici.id %></td>
-                    <td><%= kullanici.ad %></td>
-                    <td><%= kullanici.soyad %></td>
-                    <td><%= kullanici.brans %></td>
-                    <td><%= kullanici.email %></td>
-                    <td><%= kullanici.rol %></td>
-                </tr>
-            <% }); %>
-        </tbody>
-    </table>
+    <div class="card-mac p-3 p-md-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-mac mb-0">
+                <thead>
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Ad</th>
+                        <th>Soyad</th>
+                        <th>Branş</th>
+                        <th>E-posta</th>
+                        <th>Rol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% kullanicilar.forEach((k, index) => { %>
+                        <tr>
+                            <td><%= index + 1 %></td>
+                            <td class="fw-semibold"><%= k.ad %></td>
+                            <td><%= k.soyad %></td>
+                            <td><%= k.brans %></td>
+                            <td><%= k.email %></td>
+                            <td>
+                                <span class="badge rounded-pill <%= k.rol === 'admin' ? 'text-bg-danger' : 'text-bg-dark' %>">
+                                    <%= k.rol %>
+                                </span>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
+
 </body>
 </html>

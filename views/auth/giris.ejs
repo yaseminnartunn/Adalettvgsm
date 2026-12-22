@@ -1,22 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>Giriş Yap | AdaletTV GYS</title>
+    <%- include('../partials/head', { sayfaBasligi: 'Giriş Yap' }) %>
 </head>
 <body>
-    <h1>Giriş Yap</h1>
 
-    <form action="/giris" method="POST">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<%- include('../partials/navbar') %>
 
-        <input type="email" name="email" placeholder="E-posta Adresiniz" required>
-        <input type="password" name="sifre" placeholder="Şifreniz" required>
+<main class="container-mac py-5 d-flex align-items-center justify-content-center">
+    <div class="card-mac p-4 p-md-5 w-100" style="max-width: 460px;">
+        <div class="text-center mb-4">
+            <h1 class="heading-mac h2 mb-2">Giriş Yap</h1>
+            <p class="text-subtle small mb-0">Tüm kadro içerikleri ve sınav modüllerine erişin.</p>
+        </div>
 
-        <button type="submit">Giriş Yap</button>
-    </form>
+        <form action="/giris" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-    <p>Hesabın yok mu? <a href="/kayit">Kayıt Ol</a></p>
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">E-posta Adresi</label>
+                <input type="email" name="email" class="form-control form-control-lg rounded-4" placeholder="ornek@adalet.gov.tr" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Şifre</label>
+                <input type="password" name="sifre" class="form-control form-control-lg rounded-4" placeholder="Şifreniz" required>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="beniHatirla" value="1" id="beniHatirla">
+                <label class="form-check-label small" for="beniHatirla">
+                    Beni Hatırla (15 dakika)
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-pill btn-ink w-100">
+                <span>Giriş Yap</span>
+                <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+
+        <p class="text-center text-subtle small mt-4 mb-0">
+            Hesabın yok mu? <a href="/kayit" class="link-underline-mac">Kayıt Ol</a>
+        </p>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
+
 </body>
 </html>

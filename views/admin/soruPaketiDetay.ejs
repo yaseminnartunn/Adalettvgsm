@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: paket.baslik + ' | Paket Detayı' }) %>
+</head>
+<body>
+
+<%- include('../partials/navbar') %>
+
+<%
+    const sorular = paket.Questions || [];
+    const cevapliSorular = sorular.filter(s => s.tip === 'cevapli');
+    const testSorulari = sorular.filter(s => s.tip === 'coktan_secmeli');
+    const dogruYanlisSorulari = sorular.filter(s => s.tip === 'dogru_yanlis');
+%>
+
+<main class="container-mac py-4">
+    <%- include('../partials/adminNav', { sayfaBasligi: paket.baslik, aktifAdminSayfa: 'soru' }) %>
+
+    <div class="card-mac p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <p class="text-subtle mb-1">
+                <%= paket.Profession && paket.Profession.Category ? paket.Profession.Category.ad + ' / ' : '' %>
+                <%= paket.Profession ? paket.Profession.ad : 'Belirtilmemiş' %>
+            </p>
+            <% if (paket.aciklama) { %>
+                <p class="mb-2"><%= paket.aciklama %></p>
+            <% } %>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge rounded-pill bg-primary px-3 py-2">Cevaplı: <%= cevapliSorular.length %></span>
+                <span class="badge rounded-pill bg-success px-3 py-2">Test: <%= testSorulari.length %></span>
+                <span class="badge rounded-pill bg-warning text-dark px-3 py-2">Doğru-Yanlış: <%= dogruYanlisSorulari.length %></span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/admin/soruPaketleri" class="btn btn-pill-sm btn-outline-ink">Geri Dön</a>
+            <form action="/admin/soruPaketleriSil/<%= paket.id %>"
+                  method="POST"
+                  onsubmit="return confirm('Bu soru paketini ve içindeki tüm soruları silmek istediğinize emin misiniz?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-pill-sm btn-crimson">Paketi Sil</button>
+            </form>
+        </div>
+    </div>
+
+    <% if (cevapliSorular.length > 0) { %>
+        <div class="card-mac overflow-hidden mb-4">
+            <div class="bg-primary text-white px-4 py-3">
+                <h2 class="h5 mb-0 fw-bold">Cevaplı Sorular (<%= cevapliSorular.length %>)</h2>
+            </div>
+            <div class="p-4">
+                <% cevapliSorular.forEach(soru => { %>
+                    <div class="border-bottom pb-3 mb-3">
+                        <p class="fw-bold mb-1"><%= soru.soru_no %>. <%= soru.metin %></p>
+                        <p class="mb-1"><strong>Cevap:</strong> <%= soru.dogruCevap %></p>
+                        <% if (soru.aciklama) { %>
+                            <p class="text-subtle small mb-1"><strong>Açıklama:</strong> <%= soru.aciklama %></p>
+                        <% } %>
+                        <% if (soru.dayanak) { %>
+                            <p class="text-subtle small mb-0"><em>Dayanak: <%= soru.dayanak %></em></p>
+                        <% } %>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+
+    <% if (testSorulari.length > 0) { %>
+        <div class="card-mac overflow-hidden mb-4">
+            <div class="bg-success text-white px-4 py-3">
+                <h2 class="h5 mb-0 fw-bold">Çoktan Seçmeli Test Soruları (<%= testSorulari.length %>)</h2>
+            </div>
+            <div class="p-4">
+                <% testSorulari.forEach(soru => { %>
+                    <div class="border-bottom pb-3 mb-3">
+                        <p class="fw-bold mb-2"><%= soru.soru_no %>. <%= soru.metin %></p>
+                        <ul class="list-group mb-2">
+                            <% (soru.QuestionOptions || []).forEach(secenek => { %>
+                                <li class="list-group-item <%= secenek.harf === soru.dogruCevap ? 'list-group-item-success fw-semibold' : '' %>">
+                                    <strong><%= secenek.harf %>)</strong> <%= secenek.metin %>
+                                </li>
+                            <% }) %>
+                        </ul>
+                        <% if (soru.aciklama) { %>
+                            <p class="text-subtle small mb-1"><strong>Açıklama:</strong> <%= soru.aciklama %></p>
+                        <% } %>
+                        <% if (soru.dayanak) { %>
+                            <p class="text-subtle small mb-0"><em>Dayanak: <%= soru.dayanak %></em></p>
+                        <% } %>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+
+    <% if (dogruYanlisSorulari.length > 0) { %>
+        <div class="card-mac overflow-hidden mb-4">
+            <div class="bg-warning text-dark px-4 py-3">
+                <h2 class="h5 mb-0 fw-bold">Doğru - Yanlış Soruları (<%= dogruYanlisSorulari.length %>)</h2>
+            </div>
+            <div class="p-4">
+                <% dogruYanlisSorulari.forEach(soru => { %>
+                    <div class="border-bottom pb-3 mb-3">
+                        <p class="fw-bold mb-1"><%= soru.soru_no %>. <%= soru.metin %></p>
+                        <p class="mb-1">
+                            <strong>Doğru Cevap:</strong>
+                            <span class="badge <%= soru.dogruCevap === 'Doğru' ? 'bg-success' : 'bg-danger' %>">
+                                <%= soru.dogruCevap %>
+                            </span>
+                        </p>
+                        <% if (soru.aciklama) { %>
+                            <p class="text-subtle small mb-1"><strong>Açıklama:</strong> <%= soru.aciklama %></p>
+                        <% } %>
+                        <% if (soru.dayanak) { %>
+                            <p class="text-subtle small mb-0"><em>Dayanak: <%= soru.dayanak %></em></p>
+                        <% } %>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+
+</body>
+</html>

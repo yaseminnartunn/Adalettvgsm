@@ -1,26 +1,62 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>Kayıt Ol | AdaletTV GYS</title>
+    <%- include('../partials/head', { sayfaBasligi: 'Kayıt Ol' }) %>
 </head>
 <body>
-    <h1>Kayıt Ol</h1>
 
-    <form action="/kayit" method="POST">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<%- include('../partials/navbar') %>
 
-        <input type="text" name="ad" placeholder="Adınız" required>
-        <input type="text" name="soyad" placeholder="Soyadınız" required>
-        <input type="text" name="brans" placeholder="Branşınız" required>
-        <input type="text" name="telefon" placeholder="Telefon Numaranız" required>
-        <input type="email" name="email" placeholder="E-posta Adresiniz" required>
-        <input type="password" name="sifre" placeholder="Şifreniz" required>
+<main class="container-mac py-5 d-flex align-items-center justify-content-center">
+    <div class="card-mac p-4 p-md-5 w-100" style="max-width: 560px;">
+        <div class="text-center mb-4">
+            <h1 class="heading-mac h2 mb-2">Kayıt Ol</h1>
+            <p class="text-subtle small mb-0">AdaletTV GYS hesabınızı oluşturup tüm kadrolara erişin.</p>
+        </div>
 
-        <button type="submit">Kayıt Ol</button>
-    </form>
+        <form action="/kayit" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-    <p>Zaten hesabın var mı? <a href="/giris">Giriş Yap</a></p>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Ad</label>
+                    <input type="text" name="ad" class="form-control rounded-4" placeholder="Adınız" required>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Soyad</label>
+                    <input type="text" name="soyad" class="form-control rounded-4" placeholder="Soyadınız" required>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Branş / Kadro</label>
+                    <input type="text" name="brans" class="form-control rounded-4" placeholder="Örn: Zabıt Kâtibi" required>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Telefon</label>
+                    <input type="text" name="telefon" class="form-control rounded-4" placeholder="05XX XXX XX XX" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">E-posta Adresi</label>
+                    <input type="email" name="email" class="form-control rounded-4" placeholder="E-posta Adresiniz" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">Şifre</label>
+                    <input type="password" name="sifre" class="form-control rounded-4" placeholder="Şifreniz" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-pill btn-ink w-100 mt-4">
+                <span>Kayıt Ol</span>
+                <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+
+        <p class="text-center text-subtle small mt-4 mb-0">
+            Zaten hesabın var mı? <a href="/giris" class="link-underline-mac">Giriş Yap</a>
+        </p>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
+
 </body>
 </html>

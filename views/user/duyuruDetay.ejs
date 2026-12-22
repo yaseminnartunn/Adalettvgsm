@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: duyuru.baslik }) %>
+</head>
+<body>
+
+<%- include('../partials/navbar') %>
+
+<main class="container-mac py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <small class="text-subtle"><%= new Date(duyuru.tarih).toLocaleDateString('tr-TR') %></small>
+            <h1 class="heading-mac h2 mb-0"><%= duyuru.baslik %></h1>
+        </div>
+        <a href="/#duyurular" class="btn btn-pill-sm btn-outline-ink">
+            <i class="bi bi-arrow-left"></i> Ana Sayfa
+        </a>
+    </div>
+
+    <article class="panel-rounded p-4 p-md-5 shadow-sm">
+        <div style="white-space: pre-line; line-height: 1.85; font-size: 1.03rem;"><%= duyuru.icerik %></div>
+    </article>
+</main>
+
+<%- include('../partials/footer') %>
+
+</body>
+</html>

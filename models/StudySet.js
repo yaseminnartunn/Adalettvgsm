@@ -6,6 +6,12 @@ const StudySet = sequelize.define('StudySet', {
         type: DataTypes.STRING,
         allowNull: false
     },
+
+    slug: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        unique: true
+    },
     aciklama: {
         type: DataTypes.TEXT,
         allowNull: true

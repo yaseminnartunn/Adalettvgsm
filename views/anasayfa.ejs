@@ -1,29 +1,498 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>AdaletTV GYS</title>
+    <%- include('partials/head', { sayfaBasligi: 'Ana Sayfa' }) %>
 </head>
 <body>
-    <h1>AdaletTV GYS</h1>
-    <p>Projemizin ana sayfasına hoş geldiniz!</p>
 
-    <% if (kullanici) { %>
-        <p>Hoş geldin, <%= kullanici.ad %>!</p>
+<%- include('partials/navbar') %>
 
-        <% if (kullanici.rol === 'admin') { %>
-            <a href="/admin">Yönetim Paneline Dön</a>
-        <% } %>
+<main>
+<%
+    const aktifKullanici = typeof kullanici !== 'undefined' ? kullanici : null;
+    const kategoriListesi = typeof kategoriler !== 'undefined' ? kategoriler : [];
+    const denemeListesi = typeof ornekPaketler !== 'undefined' ? ornekPaketler : [];
+    const duyuruListesi = typeof duyurular !== 'undefined' ? duyurular : [];
+    const resimListesi = typeof resimler !== 'undefined' ? resimler : [];
+    const toplamKadro = kategoriListesi.reduce((acc, k) => acc + (k.Professions ? k.Professions.length : 0), 0);
+    const noktaRenkleri = ['bg-primary', 'bg-info', 'bg-success'];
+%>
 
-        <form action="/cikis" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <button type="submit">Çıkış Yap</button>
-        </form>
+    <!-- Hero -->
+    <section class="container-mac pt-4 pb-5">
+        <div class="row align-items-center g-4 g-xl-5">
+            <div class="col-xl-6 text-center text-xl-start" data-reveal>
+                <h1 class="display-mac mb-3">
+                    Görevde yükselme sınavlarına sistemli ve net hazırlanın.
+                </h1>
+                <p class="text-subtle fs-6 lh-lg mb-3 mx-auto mx-xl-0" style="max-width: 560px;">
+                    Bu platform, hukuk ve adalet haberciliğinin öncüsü <strong class="text-dark">AdaletTV</strong> bünyesinde; Adalet Bakanlığı ve Ceza ve Tevkifevleri Genel Müdürlüğü personeli için özel olarak hazırlanmış konu anlatımları, açıklamalı soru bankası ve test çalışma alanıdır.
+                </p>
 
-    <% } else { %>
-        <a href="/giris">Giriş Yap</a>
-        <a href="/kayit">Kayıt Ol</a>
+                <!-- 4 Ayrı GlassSurface Bağlantı Kutusu (İkon + Yazı Yan Yana) -->
+                <div class="d-flex flex-wrap justify-content-center justify-content-xl-start gap-2 gap-sm-3 mb-4">
+                    <a href="https://adalet.tv/" target="_blank" rel="noopener noreferrer"
+                       class="glass-surface glass-box-inline text-decoration-none"
+                       data-glass-surface
+                       data-border-radius="999"
+                       data-distortion-scale="-180"
+                       data-displace="0.5"
+                       data-background-opacity="0.14">
+                        <span class="glass-surface__sheen" aria-hidden="true"></span>
+                        <span class="glass-surface__rim" aria-hidden="true"></span>
+                        <span class="glass-surface__content flex-row align-items-center gap-2 py-2 px-3">
+                            <span class="glass-box-icon bg-primary text-white flex-shrink-0"><i class="bi bi-globe2"></i></span>
+                            <span class="fw-bold small text-dark text-nowrap">adalet.tv</span>
+                        </span>
+                    </a>
+
+                    <a href="https://www.instagram.com/adalet.tv/" target="_blank" rel="noopener noreferrer"
+                       class="glass-surface glass-box-inline text-decoration-none"
+                       data-glass-surface
+                       data-border-radius="999"
+                       data-distortion-scale="-180"
+                       data-displace="0.5"
+                       data-background-opacity="0.14">
+                        <span class="glass-surface__sheen" aria-hidden="true"></span>
+                        <span class="glass-surface__rim" aria-hidden="true"></span>
+                        <span class="glass-surface__content flex-row align-items-center gap-2 py-2 px-3">
+                            <span class="glass-box-icon bg-danger text-white flex-shrink-0"><i class="bi bi-instagram"></i></span>
+                            <span class="fw-bold small text-dark text-nowrap">@adalet.tv</span>
+                        </span>
+                    </a>
+
+                    <a href="https://www.facebook.com/adalet.tv/" target="_blank" rel="noopener noreferrer"
+                       class="glass-surface glass-box-inline text-decoration-none"
+                       data-glass-surface
+                       data-border-radius="999"
+                       data-distortion-scale="-180"
+                       data-displace="0.5"
+                       data-background-opacity="0.14">
+                        <span class="glass-surface__sheen" aria-hidden="true"></span>
+                        <span class="glass-surface__rim" aria-hidden="true"></span>
+                        <span class="glass-surface__content flex-row align-items-center gap-2 py-2 px-3">
+                            <span class="glass-box-icon text-white flex-shrink-0" style="background:#1877f2;"><i class="bi bi-facebook"></i></span>
+                            <span class="fw-bold small text-dark text-nowrap">facebook.com/adalet.tv</span>
+                        </span>
+                    </a>
+
+                    <a href="https://x.com/TVAdalet" target="_blank" rel="noopener noreferrer"
+                       class="glass-surface glass-box-inline text-decoration-none"
+                       data-glass-surface
+                       data-border-radius="999"
+                       data-distortion-scale="-180"
+                       data-displace="0.5"
+                       data-background-opacity="0.14">
+                        <span class="glass-surface__sheen" aria-hidden="true"></span>
+                        <span class="glass-surface__rim" aria-hidden="true"></span>
+                        <span class="glass-surface__content flex-row align-items-center gap-2 py-2 px-3">
+                            <span class="glass-box-icon bg-dark text-white flex-shrink-0"><i class="bi bi-twitter-x"></i></span>
+                            <span class="fw-bold small text-dark text-nowrap">x.com/TVAdalet</span>
+                        </span>
+                    </a>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-xl-start gap-4">
+                    <% if (!aktifKullanici) { %>
+                        <a href="<%= denemeListesi.length > 0 ? '#deneme' : '/kayit' %>" class="btn btn-pill btn-ink">
+                            <span><%= denemeListesi.length > 0 ? 'Ücretsiz Denemeyi Çöz' : 'Hemen Kayıt Ol' %></span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a href="#kadrolar" class="link-underline-mac">Kadroları İncele</a>
+                    <% } else { %>
+                        <a href="#kadrolar" class="btn btn-pill btn-ink">
+                            <span>Kadrolara Git</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a href="#galeri" class="link-underline-mac">Resim Galerisi</a>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="col-xl-6" data-reveal>
+                <div class="row g-3">
+                    <!-- 1. Resimdeki kısım: Tıklayınca Adalet.tv'ye gider, görsel olarak 2. resim -->
+                    <div class="col-6 position-relative">
+                        <a href="https://adalet.tv/" target="_blank" rel="noopener noreferrer" class="hero-visual-link h-100" title="AdaletTV'ye Git">
+                            <img src="/images/adalettv-onizleme.jpg" alt="AdaletTV Haber Portalı" class="hero-site-img">
+                            <div class="hero-visual-overlay">
+                                <span class="badge rounded-pill align-self-start" style="background-color: var(--adalet-phosphor); color: #010205;">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> adalet.tv
+                                </span>
+                                <div>
+                                    <div class="fw-bold small">AdaletTV'ye Git</div>
+                                    <div class="text-white-75" style="font-size: 0.78rem;">Güncel adalet haberleri ve yayınlar</div>
+                                </div>
+                            </div>
+                        </a>
+                        <span class="hero-badge-float position-absolute top-0 end-0 translate-middle-y me-2 d-none d-sm-grid">
+                            <i class="bi bi-graph-up-arrow fs-4"></i>
+                        </span>
+                    </div>
+
+                    <!-- Animasyonlu 8+ Kutusu -->
+                    <div class="col-6">
+                        <div class="stat-8-card h-100 p-4 d-flex flex-column justify-content-between">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="stat-8-number">
+                                    <span data-countup="<%= toplamKadro || 8 %>"><%= toplamKadro || 8 %></span><span style="color: var(--adalet-phosphor-dark);">+</span>
+                                </div>
+                                <span class="badge rounded-pill" style="background: rgba(153, 234, 72, 0.35); color: #010205;">Aktif</span>
+                            </div>
+                            <p class="small text-subtle mt-3 mb-3 fw-medium">
+                                Adalet Bakanlığı ve Ceza İnfaz kadroları için ayrı içerik yapısı
+                            </p>
+                            <div class="progress progress-phosphor">
+                                <div class="progress-bar" style="width: 82%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="panel-dark panel-dark-bg1 p-4 d-flex align-items-end justify-content-between gap-3 overflow-hidden">
+                            <div>
+                                <p class="small text-white-75 mb-2 d-flex align-items-center gap-2">
+                                    <span style="display:inline-block;width:36px;height:2px;background: var(--adalet-phosphor);"></span>
+                                    Üçlü Çalışma Modu
+                                </p>
+                                <h2 class="h4 fw-semibold mb-0" style="max-width: 300px;">
+                                    Konu Anlatımı, Soru Bankası &amp; Testler
+                                </h2>
+                            </div>
+                            <div class="hero-bars d-none d-sm-flex" aria-hidden="true">
+                                <span class="hero-bar hero-bar-1"></span>
+                                <span class="hero-bar hero-bar-2"></span>
+                                <span class="hero-bar hero-bar-3"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Resimdeki Koyu Vitrin Bölümü Üstte: LaserFlow Arka Planlı ve Otomatik Kayan Resim Galerisi -->
+    <section id="galeri" class="px-2 px-sm-3 py-4" data-reveal>
+        <div id="laserGallerySection" class="container-mac laser-gallery-section p-4 p-md-5 d-flex flex-column justify-content-between">
+            <div class="laser-flow-container">
+                <canvas class="laser-flow-canvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="position-relative text-center mx-auto mb-5" style="z-index: 2; max-width: 760px; padding-top: 1.5rem;">
+                <span class="badge rounded-pill mb-2 px-3 py-2" style="background: rgba(56, 71, 255, 0.22); color: #93c5fd; border: 1px solid rgba(56, 71, 255, 0.45);">
+                    <i class="bi bi-images me-1"></i> Galeri &amp; Paylaşımlar
+                </span>
+                <h2 class="heading-mac display-6 text-white mb-2">Platformdan Görseller &amp; Kareler</h2>
+                <p class="text-white-50 mb-0">
+                    Yönetim panelinden yüklenen güncel görseller otomatik olarak akar; üzerine gelip durdurabilir veya tıklayarak büyütebilirsiniz.
+                </p>
+            </div>
+
+            <div id="laserGalleryCard" class="laser-gallery-card mt-auto">
+                <% if (resimListesi.length > 0) {
+                    const doldurulmus = [];
+                    while (doldurulmus.length < Math.max(4, resimListesi.length)) {
+                        resimListesi.forEach((r) => doldurulmus.push(r));
+                    }
+                    const akisListesi = doldurulmus.concat(doldurulmus);
+                %>
+                    <div class="gallery-marquee-wrap">
+                        <div class="gallery-marquee-track">
+                            <% akisListesi.forEach((resim, idx) => { %>
+                                <div class="gallery-slide <%= idx % 4 === 0 ? 'gallery-slide-featured' : '' %>">
+                                    <button type="button"
+                                            class="gallery-frame w-100 border-0 p-0 text-start"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#galeriModal"
+                                            data-resim-yol="<%= resim.resimYolu %>"
+                                            data-resim-baslik="<%= resim.baslik %>">
+                                        <img src="<%= resim.resimYolu %>" alt="<%= resim.baslik %>">
+                                        <span class="gallery-frame-scrim"></span>
+                                        <span class="position-absolute top-0 start-0 end-0 p-3 small text-white-75 d-flex align-items-center gap-2">
+                                            <span style="display:inline-block;width:28px;height:1px;background: var(--adalet-phosphor);"></span>
+                                            AdaletTV Galeri
+                                        </span>
+                                        <span class="position-absolute bottom-0 start-0 end-0 p-3 fw-semibold fs-6 text-white">
+                                            <%= resim.baslik %>
+                                        </span>
+                                        <span class="gallery-phosphor-pill">İncele</span>
+                                    </button>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="text-center text-white-50 py-4">
+                        Henüz galeride resim bulunmuyor. Admin panelindeki Galeri bölümünden görsel ekleyebilirsiniz.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Misafire Açık Deneme Paketi -->
+    <% if (!aktifKullanici) { %>
+        <section id="deneme" class="container-mac py-4" data-reveal>
+            <div class="panel-rounded p-4 p-lg-5 shadow-sm">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <span class="badge rounded-pill mb-2" style="background-color: var(--adalet-phosphor); color: #010205;">Giriş Gerekmez</span>
+                        <h2 class="heading-mac h3 mb-0">Ücretsiz Deneme Sürümü</h2>
+                    </div>
+                    <a href="/kayit" class="btn btn-pill-sm btn-outline-ink">Tümünü Açmak İçin Kayıt Ol</a>
+                </div>
+
+                <% if (denemeListesi.length > 0) { %>
+                    <p class="text-subtle mb-4">
+                        Platformu tanımak için aşağıdaki örnek soru paketini giriş yapmadan hemen deneyebilirsiniz.
+                    </p>
+                    <div class="row g-3">
+                        <% denemeListesi.forEach(paket => {
+                            const sorular = paket.Questions || [];
+                            const cevapliSayisi = sorular.filter(s => s.tip === 'cevapli').length;
+                            const testSayisi = sorular.filter(s => s.tip === 'coktan_secmeli').length;
+                            const dySayisi = sorular.filter(s => s.tip === 'dogru_yanlis').length;
+                        %>
+                            <div class="col-md-6">
+                                <div class="card-mac p-4 h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="small text-subtle mb-1">
+                                            <%= paket.Profession && paket.Profession.Category ? paket.Profession.Category.ad + ' / ' : '' %>
+                                            <%= paket.Profession ? paket.Profession.ad : '' %>
+                                        </div>
+                                        <h3 class="h5 fw-bold mb-2"><%= paket.baslik %></h3>
+                                        <% if (paket.aciklama) { %>
+                                            <p class="small text-subtle mb-0"><%= paket.aciklama %></p>
+                                        <% } %>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <% if (cevapliSayisi > 0) { %>
+                                            <a href="/paket/<%= paket.slug %>/cevapli" class="btn btn-pill-sm btn-ink">
+                                                Cevaplı (<%= cevapliSayisi %>)
+                                            </a>
+                                        <% } %>
+                                        <% if (testSayisi > 0) { %>
+                                            <a href="/paket/<%= paket.slug %>/test" class="btn btn-pill-sm btn-phosphor">
+                                                Test Çöz (<%= testSayisi %>)
+                                            </a>
+                                        <% } %>
+                                        <% if (dySayisi > 0) { %>
+                                            <a href="/paket/<%= paket.slug %>/dogru-yanlis" class="btn btn-pill-sm btn-outline-ink">
+                                                Doğru-Yanlış (<%= dySayisi %>)
+                                            </a>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <p class="text-subtle mb-0">
+                        Şu an misafirlere açık örnek paket tanımlanmamış. Tüm sınavlara erişmek için <a href="/giris" class="link-underline-mac">Giriş Yapın</a> veya <a href="/kayit" class="link-underline-mac">Kayıt Olun</a>.
+                    </p>
+                <% } %>
+            </div>
+        </section>
     <% } %>
+
+    <!-- Kurumlar ve Kadrolar -->
+    <section id="kadrolar" class="px-2 px-sm-3 py-4">
+        <div class="container-mac panel-dark panel-dark-bg2 p-4 p-md-5" data-kadro-filter-scope data-reveal>
+            <div class="text-center mx-auto mb-4" style="max-width: 780px;">
+                <h2 class="heading-mac display-6 mb-3">
+                    <%= aktifKullanici ? 'Kurumlar ve Kadrolar' : 'Tüm Kurumlar ve Kadrolar' %>
+                </h2>
+                <% if (!aktifKullanici) { %>
+                    <p class="text-white-50 mb-4">
+                        Kadro konu anlatımları ve tam soru paketleri üyelere özeldir. Erişmek için <a href="/giris" class="text-white fw-semibold">giriş yapın</a> veya <a href="/kayit" class="text-white fw-semibold">kayıt olun</a>.
+                    </p>
+                <% } else { %>
+                    <p class="text-white-50 mb-4">
+                        Çalışmak istediğiniz kadroyu seçerek konu anlatımlarına ve soru paketlerine geçebilirsiniz.
+                    </p>
+                <% } %>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn btn-filter-dark active" data-kadro-filter="all" aria-pressed="true">
+                        Tümü [<%= toplamKadro %>]
+                    </button>
+                    <% kategoriListesi.forEach(kategori => { %>
+                        <button type="button" class="btn btn-filter-dark" data-kadro-filter="kat-<%= kategori.id %>" aria-pressed="false">
+                            <%= kategori.ad %> [<%= (kategori.Professions || []).length %>]
+                        </button>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-2">
+                <% kategoriListesi.forEach(kategori => { %>
+                    <% (kategori.Professions || []).forEach(kadro => { %>
+                        <div class="col-md-6 col-lg-3" data-kadro-cat="kat-<%= kategori.id %>">
+                            <% if (aktifKullanici) { %>
+                                <a href="/kadro/<%= kadro.slug %>" class="kadro-card-dark h-100">
+                                    <div>
+                                        <span class="small text-white-50 d-block mb-2"><%= kategori.ad %></span>
+                                        <h3 class="h5 fw-semibold mb-3"><%= kadro.ad %></h3>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-10">
+                                        <span class="small">İçeriğe Git</span>
+                                        <i class="bi bi-arrow-right"></i>
+                                    </div>
+                                </a>
+                            <% } else { %>
+                                <div class="kadro-card-locked h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <span class="small text-white-50 d-block mb-2"><%= kategori.ad %></span>
+                                        <h3 class="h5 fw-semibold mb-3 text-white"><%= kadro.ad %></h3>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-10 small text-white-50">
+                                        <span><i class="bi bi-lock me-1"></i> Üyelere Özel</span>
+                                        <a href="/giris" class="text-white text-decoration-none fw-semibold">Giriş Yap</a>
+                                    </div>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Duyurular -->
+    <section id="duyurular" class="container-mac py-5" data-reveal>
+        <div class="row align-items-end g-3 mb-4">
+            <div class="col-lg-7">
+                <h2 class="heading-mac h1 mb-0">Güncel Duyurular &amp; Sınav Haberleri</h2>
+            </div>
+            <div class="col-lg-5 text-lg-end">
+                <p class="text-subtle mb-0">Kurum içi görevde yükselme takvimi, yönetmelik güncellemeleri ve platform duyuruları.</p>
+            </div>
+        </div>
+
+        <% if (duyuruListesi.length > 0) { %>
+            <div class="row g-4">
+                <% duyuruListesi.forEach((duyuru, idx) => { %>
+                    <div class="col-md-6 col-lg-4">
+                        <article class="blog-card-mac">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="blog-dot <%= noktaRenkleri[idx % noktaRenkleri.length] %>" aria-hidden="true"></span>
+                                <span class="small text-subtle"><%= new Date(duyuru.tarih).toLocaleDateString('tr-TR') %></span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-3">
+                                <a href="/duyuru/<%= duyuru.slug %>" class="text-dark text-decoration-none stretched-link">
+                                    <%= duyuru.baslik %>
+                                </a>
+                            </h3>
+                            <div class="mt-auto d-flex align-items-end justify-content-between gap-3 pt-3">
+                                <p class="small text-subtle mb-0" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                    <%= duyuru.icerik %>
+                                </p>
+                                <span class="btn btn-arrow-mac <%= idx === 0 ? 'btn-ink' : 'btn-outline-ink' %> flex-shrink-0" aria-hidden="true">
+                                    <i class="bi bi-arrow-right"></i>
+                                </span>
+                            </div>
+                        </article>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="card-mac p-4 text-subtle">Henüz duyuru eklenmemiş.</div>
+        <% } %>
+    </section>
+
+    <!-- Sık Sorulan Sorular -->
+    <section id="sss" class="px-2 px-sm-3 py-5" data-reveal>
+        <div class="container-mac panel-rounded p-4 p-md-5 shadow-sm">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <h2 class="heading-mac h1 mb-3">Sık Sorulan Sorular</h2>
+                    <p class="text-subtle lh-lg mb-4">
+                        Üyelik yapısı, ücretsiz deneme sürümü, kadro bazlı içerikler ve soru çözüm modları hakkında merak edilenler.
+                    </p>
+                    <a href="<%= aktifKullanici ? '#kadrolar' : '/kayit' %>" class="btn btn-pill btn-outline-ink">
+                        <%= aktifKullanici ? 'Kadroları Gör' : 'Hemen Üye Ol' %>
+                    </a>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="accordion accordion-mac" id="sssListesi">
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#sss-1" aria-expanded="true" aria-controls="sss-1">
+                                    Giriş yapmadan sistemi deneyebilir miyim?
+                                </button>
+                            </h3>
+                            <div id="sss-1" class="accordion-collapse collapse show" data-bs-parent="#sssListesi">
+                                <div class="accordion-body">
+                                    Evet. Ana sayfada yer alan Ücretsiz Deneme Sürümü bölümünden yöneticinin misafirlere açtığı örnek soru paketini kayıt olmadan çözebilirsiniz.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sss-2" aria-expanded="false" aria-controls="sss-2">
+                                    Hangi kurum ve kadrolar destekleniyor?
+                                </button>
+                            </h3>
+                            <div id="sss-2" class="accordion-collapse collapse" data-bs-parent="#sssListesi">
+                                <div class="accordion-body">
+                                    Adalet Bakanlığı (Yazı İşleri Müdürlüğü, Zabıt Kâtipliği, Mübaşir, Bilgi İşlem Müdürü) ile Ceza ve Tevkifevleri Genel Müdürlüğü kadrolarına özel ayrı çalışma alanları sunulur.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sss-3" aria-expanded="false" aria-controls="sss-3">
+                                    Soru paketleri hangi çalışma modlarını içerir?
+                                </button>
+                            </h3>
+                            <div id="sss-3" class="accordion-collapse collapse" data-bs-parent="#sssListesi">
+                                <div class="accordion-body">
+                                    Her pakette klasik soru-cevap (cevaplı sorular), çoktan seçmeli test ve doğru-yanlış etkinliği ayrı ayrı yer alır. Test bitiminde doğru-yanlış analizi, açıklama ve mevzuat dayanağı gösterilir.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt CTA Banner -->
+    <section class="px-2 px-sm-3 pt-2" data-reveal>
+        <div class="container-mac panel-dark panel-dark-bg3 p-4 p-md-5 d-flex flex-wrap align-items-center justify-content-between gap-4">
+            <div>
+                <h2 class="display-mac mb-2" style="font-size: clamp(1.85rem, 3vw, 3rem);">
+                    Sınava hazırlanmaya hazır mısınız?
+                </h2>
+                <p class="text-white-75 mb-0">Kadronuzu seçin, konu anlatımları ve soru paketleriyle hemen başlayın.</p>
+            </div>
+            <a href="<%= aktifKullanici ? '#kadrolar' : '/kayit' %>" class="btn btn-pill btn-phosphor fw-semibold">
+                <span><%= aktifKullanici ? 'Kadrolara Git' : 'Ücretsiz Kayıt Ol' %></span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+</main>
+
+<!-- Galeri Önizleme Modal -->
+<div class="modal fade" id="galeriModal" tabindex="-1" aria-labelledby="galeriModalBaslik" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 overflow-hidden border-0">
+            <div class="modal-header bg-dark text-white border-0">
+                <h5 class="modal-title fw-bold" id="galeriModalBaslik"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-0 bg-dark text-center">
+                <img id="galeriModalImg" src="" alt="" class="img-fluid w-100" style="max-height: 75vh; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
 </body>
 </html>

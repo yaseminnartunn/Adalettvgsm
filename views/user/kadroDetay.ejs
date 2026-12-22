@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include('../partials/head', { sayfaBasligi: kadro.ad }) %>
+</head>
+<body>
+
+<%- include('../partials/studyLayoutTop', {
+    sayfaBasligi: kadro.ad,
+    ustAltBilgi: kadro.Category ? kadro.Category.ad : 'Kadro Merkezi',
+    geriLink: '/#kadrolar',
+    geriYazi: 'Kadrolara Dön',
+    seciliKadroSlug: kadro.slug,
+    aktifStudyBolum: 'kadro'
+}) %>
+
+<%
+    const toplamCevapli = paketler.reduce((acc, p) => acc + (p.Questions || []).filter(s => s.tip === 'cevapli').length, 0);
+    const toplamTest = paketler.reduce((acc, p) => acc + (p.Questions || []).filter(s => s.tip === 'coktan_secmeli').length, 0);
+    const toplamDY = paketler.reduce((acc, p) => acc + (p.Questions || []).filter(s => s.tip === 'dogru_yanlis').length, 0);
+%>
+
+    <!-- TailAdmin Hoş Geldin Banner -->
+    <div class="ta-welcome-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge rounded-pill text-bg-primary mb-2"><%= kadro.Category ? kadro.Category.ad : 'Kadro' %></span>
+            <h1 class="heading-mac h2 mb-1"><%= kadro.ad %> Çalışma Alanı</h1>
+            <p class="text-subtle mb-0">Konu anlatımlarını okuyabilir, soru bankası, test ve doğru-yanlış modülleriyle hemen çalışabilirsiniz.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="#konu-listesi" class="btn btn-pill-sm btn-ink">Konular (<%= konular.length %>)</a>
+            <a href="#paket-listesi" class="btn btn-pill-sm btn-phosphor">Soru Paketleri (<%= paketler.length %>)</a>
+        </div>
+    </div>
+
+    <!-- TailAdmin Renkli Özet Kartları -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="ta-stat-card ta-stat-primary">
+                <div class="small fw-semibold mb-1"><i class="bi bi-journal-text me-1"></i> Konu Anlatımı</div>
+                <div class="h2 fw-bold mb-0"><%= konular.length %></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ta-stat-card ta-stat-phosphor">
+                <div class="small fw-semibold mb-1"><i class="bi bi-chat-square-text me-1"></i> Cevaplı Soru</div>
+                <div class="h2 fw-bold mb-0"><%= toplamCevapli %></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ta-stat-card ta-stat-success">
+                <div class="small fw-semibold mb-1"><i class="bi bi-ui-checks me-1"></i> Test Sorusu</div>
+                <div class="h2 fw-bold mb-0"><%= toplamTest %></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ta-stat-card ta-stat-warning">
+                <div class="small fw-semibold mb-1"><i class="bi bi-check2-all me-1"></i> Doğru / Yanlış</div>
+                <div class="h2 fw-bold mb-0"><%= toplamDY %></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Konu Anlatımları -->
+        <div class="col-12" id="konu-listesi">
+            <div class="ta-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Konu Anlatımları</h2>
+                    <span class="badge rounded-pill text-bg-dark"><%= konular.length %> Konu</span>
+                </div>
+
+                <% if (konular.length === 0) { %>
+                    <p class="text-subtle mb-0">Bu kadro için henüz konu anlatımı eklenmemiş.</p>
+                <% } else { %>
+                    <div class="row g-3">
+                        <% konular.forEach(konu => { %>
+                            <div class="col-md-6 col-xl-4">
+                                <a href="/konu/<%= konu.slug %>" class="ta-card p-3 d-flex justify-content-between align-items-center text-decoration-none text-dark h-100">
+                                    <div class="pe-3 min-w-0">
+                                        <div class="fw-bold text-truncate"><%= konu.baslik %></div>
+                                        <% if (konu.aciklama) { %>
+                                            <small class="text-subtle d-block mt-1 text-truncate"><%= konu.aciklama %></small>
+                                        <% } %>
+                                    </div>
+                                    <span class="btn btn-pill-sm btn-outline-ink flex-shrink-0">Oku</span>
+                                </a>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Soru Paketleri ve Sınavlar -->
+        <div class="col-12" id="paket-listesi">
+            <div class="ta-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Soru Paketleri ve Sınavlar</h2>
+                    <span class="badge rounded-pill text-bg-dark"><%= paketler.length %> Paket</span>
+                </div>
+
+                <% if (paketler.length === 0) { %>
+                    <p class="text-subtle mb-0">Bu kadro için henüz soru paketi yüklenmemiş.</p>
+                <% } else { %>
+                    <div class="row g-3">
+                        <% paketler.forEach(paket => {
+                            const sorular = paket.Questions || [];
+                            const cevapliSayisi = sorular.filter(s => s.tip === 'cevapli').length;
+                            const testSayisi = sorular.filter(s => s.tip === 'coktan_secmeli').length;
+                            const dySayisi = sorular.filter(s => s.tip === 'dogru_yanlis').length;
+                        %>
+                            <div class="col-md-6 col-xl-4">
+                                <div class="ta-card p-4 h-100 d-flex flex-column justify-content-between" style="background: #f8fafc;">
+                                    <div>
+                                        <h3 class="h5 fw-bold mb-1"><%= paket.baslik %></h3>
+                                        <% if (paket.aciklama) { %>
+                                            <p class="text-subtle small mb-0"><%= paket.aciklama %></p>
+                                        <% } %>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <% if (cevapliSayisi > 0) { %>
+                                            <a href="/paket/<%= paket.slug %>/cevapli" class="btn btn-pill-sm btn-ink">
+                                                Cevaplı (<%= cevapliSayisi %>)
+                                            </a>
+                                        <% } %>
+                                        <% if (testSayisi > 0) { %>
+                                            <a href="/paket/<%= paket.slug %>/test" class="btn btn-pill-sm btn-phosphor">
+                                                Test Çöz (<%= testSayisi %>)
+                                            </a>
+                                        <% } %>
+                                        <% if (dySayisi > 0) { %>
+                                            <a href="/paket/<%= paket.slug %>/dogru-yanlis" class="btn btn-pill-sm btn-outline-ink">
+                                                Doğru-Yanlış (<%= dySayisi %>)
+                                            </a>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+<%- include('../partials/studyLayoutBottom') %>
+
+</body>
+</html>

@@ -13,7 +13,8 @@ const QuestionOption = sequelize.define('QuestionOption', {
     }
 });
 
-QuestionOption.belongsTo(Question);
-Question.hasMany(QuestionOption);
+
+QuestionOption.belongsTo(Question, { onDelete: 'CASCADE' });
+Question.hasMany(QuestionOption, { onDelete: 'CASCADE' });
 
 module.exports = QuestionOption;
